@@ -42,4 +42,4 @@ npm run build
 
 ## GitHub Pages 部署
 
-正式網址為 https://bruce-lcz.github.io/harness-note/。推送到 `main` 後，GitHub Actions 會建置並部署靜態網站；`dev` 供開發使用。首次使用時需在 repository 的 Settings → Pages 將 Source 設為 GitHub Actions。PR 預覽尚未設定，可在本機使用 `npm run build` 和 `npm run preview` 檢查。
+正式網址為 https://brucelcz.com/harness-note/。推送到 `main` 後，GitHub Actions 會建置並部署靜態網站；`dev` 供開發使用。首次使用時需在 repository 的 Settings → Pages 將 Source 設為 GitHub Actions。PR 預覽尚未設定，可在本機使用 `npm run build` 和 `npm run preview` 檢查。

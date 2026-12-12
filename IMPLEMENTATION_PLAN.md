@@ -127,7 +127,7 @@ CI 的內容驗證檢查 schema、11 個章節、來源 ID、跨頁 slug 與錨�
 
 ## 開發前提
 
-GitHub repository 為 `bruce-lcz/harness-note`，GitHub Pages 網址規劃為 `https://bruce-lcz.github.io/harness-note/`。Astro 已設定 `site` 與 `base`，並處理根路徑的內部連結；仍須確認 GitHub Pages 設定與實際部署。部署服務、GitHub repository 和正式網域確認前，不發布外部網站。Astro、Starlight 與設計 Skill 的版本依本次官方查核基準鎖定，若開發時需要更新，先確認相容性並記錄原因。
+GitHub repository 為 `bruce-lcz/harness-note`，GitHub Pages 網址規劃為 `https://brucelcz.com/harness-note/`。Astro 已設定 `site` 與 `base`，並處理根路徑的內部連結；仍須確認 GitHub Pages 設定與實際部署。部署服務、GitHub repository 和正式網域確認前，不發布外部網站。Astro、Starlight 與設計 Skill 的版本依本次官方查核基準鎖定，若開發時需要更新，先確認相容性並記錄原因。
 
 ## 實作進度
 
