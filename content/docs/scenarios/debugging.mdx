@@ -1,0 +1,55 @@
+---
+title: Debug 與 Troubleshooting
+description: 用 OpenCode V2 將問題重現、假設、證據和修正分開，避免先猜原因再改程式。
+kind: scenario
+primaryPlatform: opencode
+primaryVersion: 'OpenCode V2 2.5.1'
+features: [commands/plan, orchestration/subagents, commands/review]
+updatedAt: '2026-12-12'
+related: [workflow, fundamentals, orchestration/subagents]
+sources: [opencode-tui, opencode-agents, opencode-permissions]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 任務目標
+
+修正 refresh token 在兩個併發請求時偶發失效的問題。先重現，再用日誌或測試證據縮小範圍，最後加入能捕捉回歸的測試。
+
+## 前置條件
+
+準備可重現輸入或失敗 log；確認 branch 和 local state；知道測試 DB 或 fixture 是否會寫入資料。不要在 production token 上除錯。
+
+## 操作順序
+
+1. 執行 `/agents` 選擇 V2 的 Plan agent，請它只讀相關程式和 log，列出最可能的幾個假設以及可區分它們的證據。
+2. 讓 Build agent 執行最小重現測試；記下修正前的失敗輸出。
+3. 對較廣泛的程式流，可要求 Explore subagent 只讀追蹤 refresh token 的入口與呼叫端；檢查報告中的檔案路徑和行號。
+4. 根據重現結果修改一個根因，不要同時改 retry、locking 和 timeout 等多個因素。
+5. 重跑同一測試確認失敗消失，再執行相關回歸測試並檢查 diff。
+
+## Prompt 範例
+
+```text
+問題：兩個 refresh 請求同時到達時，偶爾出現一個成功、一個 401。先不要修改。讀取 auth module 和最近失敗測試，提出最多三個可證偽假設。每個假設列出支持與反對證據，以及能區分它的最小測試。不要以猜測補齊缺失的 log。
+```
+
+## 其他平台差異
+
+- **Codex：** 先用 `/plan` 條列假設；必要時把唯讀追蹤交給 subagent，主 session 負責重現和修正。將重現測試輸出當作根因證據。
+- **Claude Code：** 設 Plan mode 做唯讀分析，用 Task/subagent 追蹤獨立路徑；確認根因後回到一般 session 編輯並跑回歸測試。
+
+## 失敗處理
+
+若問題未能重現，保留環境、時間、request ID 和目前測試限制，先加觀測或 deterministic test，不要隨機調大 timeout。若測試依賴外部服務，使用隔離 fixture 或 staging，不直接寫 production。
+
+## 驗收標準
+
+- 修正前的測試能重現問題，修正後同一測試通過。
+- 測試覆蓋並發或競爭條件，而非只驗證成功路徑。
+- 原因和修正對應到同一根因；無關調整分開處理。
+- 相關回歸測試和 diff review 完成，證據可以重查。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

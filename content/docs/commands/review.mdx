@@ -1,0 +1,103 @@
+---
+title: Review：把變更交給第二次檢查
+description: 使用 Codex 與 Claude Code 的原生 Review 操作；在 OpenCode 自訂 review 命令並驗收發現。
+kind: feature
+module: commands
+updatedAt: '2026-12-12'
+related: [workflow/development-loop, scenarios/code-review]
+sources: [codex-cli-commands, codex-app-commands, claude-commands, opencode-commands, opencode-v1-release]
+support:
+  - platform: codex
+    surface: CLI 與桌面 App
+    status: supported
+    checkedVersion: 'CLI 0.177.3'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-cli-commands, codex-app-commands]
+    details: /review 可檢視未提交變更或指定基準；CLI 另有 codex review 子命令。
+  - platform: claude-code
+    surface: CLI
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-commands]
+    details: /review 是 /code-review 的別名；可指定 diff、分支、路徑或 PR。
+  - platform: opencode-v2
+    surface: V2 CLI / TUI
+    status: unconfirmed
+    checkedVersion: '2.5.1'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-commands]
+    alternative: 官方提供自訂 commands；/review 必須由專案定義，或以一般提示要求檢視 diff。
+  - platform: opencode-v1
+    surface: V1 CLI / TUI
+    status: unconfirmed
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release]
+    alternative: 需確認專案自訂命令或外掛，未把名稱相同視為內建支援。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+Review 是針對一組變更找出可具體描述的錯誤、回歸和缺少的測試。它和一般「看一下程式碼」不同之處，在於明確指定檢查範圍，並要求每項發現附有程式位置與影響。
+
+## 目的（Purpose）
+
+在合併前找出 diff 中可重現的問題，幫助作者補上測試或修正。Review 結果是待確認的發現清單，不是品質背書；作者仍需閱讀程式和測試結果。
+
+## 運作機制（Mechanism）
+
+Codex `/review` 和 Claude Code `/code-review` 會把當前變更或指定目標交給檢查流程。Claude 的 `/review` 是別名。OpenCode 提供可自訂的 `/review` prompt command，將命令文字擴成提示；它不等同於 OpenCode 內建的專用審查器。
+
+## 使用方式（Usage）
+
+指定基準、範圍和輸出規格：
+
+```text
+檢查目前相對 main 的 diff。只回報可由程式碼證據支持的 correctness bug。每項列出嚴重度、檔案與行、觸發條件、影響；沒有發現就明確寫「未發現」，不要猜測。
+```
+
+修正前先確認發現真的成立；修正後新增或調整回歸測試，再重新檢查 diff。
+
+## 適用時機（When to Use）
+
+- 交付前檢查一個相對完整、範圍清楚的 diff。
+- 作者希望找另一個檢查角度，特別是邊界條件和錯誤路徑。
+- 專案已有 code review checklist，可轉成可重用的 command 或 skill。
+
+## 不適合時機（When Not to Use）
+
+- 尚未完成的工作樹混有多個不相關變更。先拆分或指定要審查的 commit／路徑。
+- 把 AI review 當成 security audit、測試或人工核准的替代品。
+
+## 案例（Examples）
+
+```text
+Review staged changes against the previous release tag. Prioritize data loss, authorization gaps, and backwards compatibility. Cite exact lines and state what input or state triggers each issue. Do not edit files.
+```
+
+若結果提到「空值會造成錯誤」，用測試或最小輸入重現，再決定是否修正。
+
+## 比較（Comparison）
+
+| 活動 | 產物 |
+| --- | --- |
+| Review | 變更中的可能缺陷與證據 |
+| 測試 | 指定輸入下的實際通過／失敗結果 |
+| Static analysis | 規則或型別檢查所發現的問題 |
+| PR approval | 團隊流程中的人工核准 |
+
+## 限制與風險（Limitations）
+
+Review 可能漏掉問題，也可能把風格偏好誤報為 bug。上下文不完整、基準選錯、diff 過大都會降低結果品質。請對每項發現做證據核對，並保留測試執行結果；不把「無發現」解讀為「沒有風險」。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

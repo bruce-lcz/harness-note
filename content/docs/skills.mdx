@@ -1,0 +1,29 @@
+---
+title: Agent Skills
+description: 以可發現、按需載入的 Skill 建立可重複任務流程。
+kind: module
+module: skills
+updatedAt: '2026-12-12'
+related: [skills/agent-skills, instructions, tools-mcp]
+sources: [codex-best-practices, claude-skills, opencode-skills]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 核心文章
+
+[Agent Skills：把重複流程封裝成可載入指引](/skills/agent-skills/)涵蓋 Skill 結構、觸發、路徑差異和適用界線。
+
+## 使用 Skills 的原則
+
+先用少量具體規則改善任務，再考慮增加 Skill。Skill 說明可重複的工作方法；持續適用的 repo 規則放入 instructions；外部資料與動作交給 MCP 或其他工具。定期用實際任務確認 Skill 有被發現和載入。
+
+## 實作案例
+
+- [建立 Agent Knowledge Base](/scenarios/knowledge-base/)
+- [Skills 與 MCP 整合](/scenarios/skills-and-mcp/)
+- [Automation 與持續維運](/scenarios/automation-maintenance/)
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

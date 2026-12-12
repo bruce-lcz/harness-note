@@ -1,0 +1,97 @@
+---
+title: Automation：把穩定流程交給排程執行
+description: 比較 Codex、Claude Code 和 OpenCode 的排程與自動化入口、執行環境及人工檢查點。
+kind: feature
+module: automation
+updatedAt: '2026-12-12'
+related: [skills/agent-skills, scenarios/automation-maintenance, tools-mcp/permissions]
+sources: [codex-scheduled-tasks, codex-worktrees, claude-scheduled-tasks, claude-routines, opencode-changelog, opencode-v2-release, opencode-v1-release]
+support:
+  - platform: codex
+    surface: ChatGPT desktop app / web Scheduled
+    status: supported
+    checkedVersion: '官方說明查核日 2026-12-12'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-scheduled-tasks, codex-worktrees]
+    details: 桌面 App 可排程本機專案任務；web 可建立雲端任務。Codex CLI 不提供排程管理介面。
+  - platform: claude-code
+    surface: CLI local scheduled tasks / cloud Routines
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-scheduled-tasks, claude-routines]
+    details: 本機排程與雲端 Routines 是不同執行環境；須依帳號、版本及專案設定確認可用性。
+  - platform: opencode-v2
+    surface: V2 CLI / TUI / Desktop
+    status: supported
+    checkedVersion: '2.5.1；automation changelog 自 V2.4.0 起'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-changelog, opencode-v2-release]
+    details: 官方 changelog 記錄 /automation 可排程 prompt、Code Mode script、shell command 或 MCP event。
+  - platform: opencode-v1
+    surface: V1
+    status: unconfirmed
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release]
+    alternative: 未找到 V1 提供同一 automation 功能的官方資料。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+Automation 是由時間、事件或人工觸發穩定工作流程的方式。它讓已知任務可重複執行，但不會自動讓原本模糊的需求變可靠。
+
+## 目的（Purpose）
+
+把低風險、可檢查的例行工作交由排程執行，例如依近期變更整理報告或巡檢測試狀態。維護者可以看執行紀錄、調整 prompt，必要時停用工作。
+
+## 運作機制（Mechanism）
+
+排程功能各有不同執行環境。Codex 桌面 App 的本機專案任務需要電腦開機且 App 正在執行；web Scheduled 任務在雲端執行，但不能直接存取本機資料夾。Claude Code 的本機 scheduled task 與 cloud Routines 也須分開看。OpenCode V2 的 `/automation` 可建立按時間或 MCP event 觸發的工作；官方 changelog 說 shell action 建立時需核准一次，並保留每次退出碼和輸出。
+
+## 使用方式（Usage）
+
+先手動跑幾次，將 prompt 收斂成固定輸入、輸出和停止條件。再建立唯讀任務：
+
+```text
+每個工作日 09:00 檢視 main 分支最近 24 小時的提交與 CI 失敗。
+只列出可由提交或工作流程輸出確認的項目，附連結和來源時間。
+不要編輯檔案、開 PR 或重跑 workflow。資料無法取得時只回報缺項。
+```
+
+第一次排程執行後，檢查實際工具權限、輸出範圍和執行位置，再決定是否擴大權限。
+
+## 適用時機（When to Use）
+
+- 手動流程已穩定，輸入範圍和驗收方式可預測。
+- 執行結果可供人檢查，且失敗時不會造成不可逆副作用。
+- 任務只需要可持續取得的檔案、工具和連線。
+
+## 不適合時機（When Not to Use）
+
+- prompt 尚需大量臨場判斷或讀者補充背景。
+- 任務涉及部署、刪除、付款、外部發信或資料修改，卻沒有明確核准與回復機制。
+- 排程環境無法存取來源資料，或依賴本機電腦但無法保證 App 持續運行。
+
+## 案例（Examples）
+
+建立每日 CI 巡檢時，先只讀取最近一次失敗執行；報告提交 SHA、失敗 job、錯誤片段、重現方式和是否已在後續執行恢復。不要讓任務直接重跑或修復工作流程，直到人工檢查證明誤報率和權限範圍可接受。
+
+## 比較（Comparison）
+
+Automation 負責啟動時機；Skill 負責執行方法；MCP 提供外部工具或資料；CI 負責確定性的建置和測試。這些能力可串接，但不應互相混稱。
+
+## 限制與風險（Limitations）
+
+排程可能在上下文缺失、服務離線、權限過大或程式碼變更後繼續執行。遠端任務和本機工作區的可用資料不同。保存執行紀錄，限制網路和檔案權限，將寫入或外部動作設成人工核准，並定期檢視不再需要的排程。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

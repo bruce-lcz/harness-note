@@ -1,0 +1,28 @@
+---
+import sources from '../../content/data/sources.json';
+
+const { ids = [] } = Astro.props as { ids?: string[] };
+const sourceById = new Map(sources.map((source) => [source.id, source]));
+const rows = ids.map((id) => sourceById.get(id)).filter((source) => source !== undefined);
+---
+
+<section id="references" class="reference-list" aria-label="官方參考來源（References）">
+	<ul>
+		{rows.map((source) => (
+			<li id={`source-${source.id}`}>
+				<a href={source.url}>{source.title}</a>
+				<span class="reference-meta">
+					{source.platform} · {source.sourceType} · 查核 {source.checkedAt}
+					{source.checkedVersion && <> · {source.checkedVersion}</>}
+				</span>
+			</li>
+		))}
+	</ul>
+</section>
+
+<style>
+	.reference-list { margin-block: 3rem 2rem; }
+	.reference-list ul { padding-inline-start: 1.3rem; }
+	.reference-list li { margin-block: .8rem; overflow-wrap: anywhere; }
+	.reference-meta { display: block; color: var(--sl-color-gray-2); font-size: .85em; }
+</style>

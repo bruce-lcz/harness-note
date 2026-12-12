@@ -1,0 +1,56 @@
+---
+title: Code Review 與品質驗收
+description: 用 Claude Code 將 review 範圍限在 diff，核對發現、執行測試並完成明確交接。
+kind: scenario
+primaryPlatform: claude-code
+primaryVersion: 'Claude Code CLI 2.1.346'
+features: [commands/review, tools-mcp/permissions]
+updatedAt: '2026-12-12'
+related: [commands/review, workflow, best-practices]
+sources: [claude-commands, claude-best-practices]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 任務目標
+
+審查一個已完成的變更，找出可證明的 correctness bug 和缺少的測試。由作者確認每個發現後再驗收，不讓 AI 直接代替人工合併批准。
+
+## 前置條件
+
+確認 review target 是目前 branch 相對 base 的 diff，working tree 中沒有不相關修改。準備相關測試命令和本次變更的業務不變條件。
+
+## 操作順序
+
+1. 執行 `/code-review`，指定路徑、分支或 PR 編號。請它先報高影響缺陷，每項附路徑、行和觸發方式。
+2. 作者逐項查證。無法重現或不適用的發現記錄理由；成立的發現先補回歸測試再修正。
+3. 執行最小相關測試，再執行專案要求的完整測試、lint、型別檢查和 build。
+4. 再次 `/code-review` 檢查修正後 diff；人工檢查權限、資料遷移、秘密和外部副作用。
+5. 交付 findings 處理狀態、測試命令與結果、尚未驗證風險。
+
+## Prompt 範例
+
+```text
+/code-review high --max-findings all
+只檢查目前 branch 相對 main 的變更。優先找可能造成權限繞過、資料錯誤或向下相容破壞的問題。每個發現附檔案、行、觸發條件和具體影響。不改檔，不把風格意見列為 bug。
+```
+
+## 其他平台差異
+
+- **Codex：** `/review` 對工作樹摘要檢查；CLI 的 `codex review --base main` 可在非互動流程中指定基準。仍須人工執行測試。
+- **OpenCode V2：** 用一般 prompt 或自訂 `.opencode/commands/review.md` 定義 `/review`。自訂 command 是 prompt template，不代表內建相同審查邏輯。
+
+## 失敗處理
+
+如果審查範圍太大，先拆 commit 或指定路徑。若 Reviewer 引用不存在的行，重新以實際檔案核對，並要求它重跑縮小範圍的 review。測試無法執行時記為阻塞，不以 Review 通過代替。
+
+## 驗收標準
+
+- 每個 finding 附有可定位的證據和處理結果。
+- 已成立的問題有回歸測試且測試通過。
+- 所有未跑檢查明確列出原因。
+- 人工檢查最後 diff、權限和外部副作用後才批准交付。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

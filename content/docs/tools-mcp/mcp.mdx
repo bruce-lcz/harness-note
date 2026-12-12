@@ -1,0 +1,96 @@
+---
+title: MCP：讓 Agent 連接外部工具與資料
+description: 介紹 Model Context Protocol 的工具邊界、平台連線方式、認證及權限風險。
+kind: feature
+module: tools-mcp
+updatedAt: '2026-12-12'
+related: [tools-mcp/permissions, skills/agent-skills, scenarios/skills-and-mcp]
+sources: [codex-mcp, codex-cli-commands, claude-mcp, opencode-mcp, mcp-spec, opencode-v1-release, opencode-migrate-v1]
+support:
+  - platform: codex
+    surface: CLI / IDE extension
+    status: supported
+    checkedVersion: 'CLI 0.177.3'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-cli-commands, codex-mcp]
+    details: codex mcp 支援 stdio 與 Streamable HTTP server；需依 workspace 和權限設定確認工具可用性。
+  - platform: claude-code
+    surface: CLI / IDE integrations
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-mcp]
+    details: 可在使用者或專案範圍連接 MCP；工具須配合 Claude Code permissions 使用。
+  - platform: opencode-v2
+    surface: V2 CLI / TUI
+    status: supported
+    checkedVersion: '2.5.1'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-mcp]
+    details: 支援 local stdio 與 remote Streamable HTTP；remote 預設 OAuth，伺服器也可停用或調整工具權限。
+  - platform: opencode-v1
+    surface: V1 CLI / TUI
+    status: supported
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release, opencode-migrate-v1]
+    details: OpenCode V1 有 MCP 設定；欄位名稱和 V2 config 不同，照 V1 文件設定。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+Model Context Protocol（MCP）是一種讓 AI 應用與外部資料來源、工具及服務交換資訊的開放協定。Harness 是 MCP client；MCP server 發布工具、資源或提示，Agent 在獲得授權後呼叫。
+
+## 目的（Purpose）
+
+用標準連線方式讓 Agent 取得 repo 以外的上下文或操作能力，例如查內部文件、讀 issue、查監控資料。使用前要先確認 server 能讀什麼、能改什麼，以及結果是否可信。
+
+## 運作機制（Mechanism）
+
+Client 啟動 local server，或連到 remote endpoint，協商能力後取得工具清單。模型只看到當前可用工具及 schema；呼叫結果再回到對話。Codex CLI 和 OpenCode V2 支援 stdio 與 Streamable HTTP；Claude Code 依其 MCP 設定載入 server。協定本身不決定組織授權，具體存取仍由 server 認證與 Harness permissions 控制。
+
+## 使用方式（Usage）
+
+從唯讀且範圍小的 server 開始。在 Codex CLI 的示例中：
+
+```bash
+codex mcp add docs --url https://example.test/mcp
+codex mcp list
+```
+
+連線後要求 Agent 只查一份非敏感文件，核對 server 名稱、tool 名稱和回應來源。正式使用前再審查授權範圍、API token 儲存位置和 server 更新方式。
+
+## 適用時機（When to Use）
+
+- 需要存取本機 workspace 之外的結構化資料或服務。
+- 一個 server 要供多個相容 Harness 共用。
+- 工具需要有清楚的 schema、驗證和可觀測執行紀錄。
+
+## 不適合時機（When Not to Use）
+
+- 資訊已在 repo 中，讀取檔案更簡單且容易審查。
+- 需要的操作有既有 CLI，可重現地直接執行。
+- server 來源、資料流和寫入權限尚未經過檢查。
+
+## 案例（Examples）
+
+給文件 MCP 唯讀權限，讓 Agent 查詢目前版本的框架文件，再把引用頁面和版本附在實作計畫中。若 Agent 要建立 issue，必須使用另一個已授權的寫入工具，並在提交前讓人確認標題、內容和 repo。
+
+## 比較（Comparison）
+
+MCP 定義 client 和 server 之間如何發現與呼叫能力；Skill 說明何時及如何使用能力；Permission 限制某個工具能否對特定資源執行動作；一般 API client 則是直接依供應商 API 操作。
+
+## 限制與風險（Limitations）
+
+MCP server 可回傳不可信文字，也可能把外部資料帶入上下文，觸發 prompt injection。具寫入權限的工具可能造成外部副作用。使用最小授權、唯讀測試、固定來源和時間限制；不把工具回應當成經過驗證的程式碼或指令。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

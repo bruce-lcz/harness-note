@@ -1,0 +1,41 @@
+---
+title: Development Loop：用短迴圈交付可驗證改動
+description: 以可重複的小步驟串起需求確認、探索、修改、測試、review 和交接。
+kind: concept
+module: workflow
+updatedAt: '2026-12-12'
+related: [workflow, commands/plan, commands/review, best-practices]
+sources: [codex-best-practices, claude-best-practices, opencode-tui]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 工作迴圈
+
+```mermaid
+flowchart TD
+  A[確認目標] --> B[讀規則與現況]
+  B --> C[選最小修改]
+  C --> D[執行修改]
+  D --> E[執行驗收]
+  E --> F[檢查 diff]
+  F --> G{有缺口？}
+  G -- 是 --> B
+  G -- 否 --> H[交付證據]
+```
+
+## 確認範圍
+
+在修改前說清楚交付物、排除事項、驗收方法和不能自行決定的變更。若任務跨模組或存在重大選擇，先使用 [Plan](/commands/plan/)；簡單改動直接進入最小修改。
+
+## 每次只關閉一個迴圈
+
+選擇一項能獨立驗收的小改動，跑對應測試，再讀 diff 確認實作沒有超出範圍。若測試未通過，先保留原始失敗並判斷是新問題、環境問題還是舊測試問題。
+
+## 交付可檢查結果
+
+交付時列出檔案、測試命令及真實結果、Review 發現處置和殘餘風險。未執行的檢查應標出未執行，不以推測或模型信心補上。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

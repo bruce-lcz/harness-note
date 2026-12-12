@@ -1,0 +1,33 @@
+---
+title: Scenario-based Learning
+description: 從實際開發目標出發，練習把 Harness 功能串成可驗收的完整工作流程。
+kind: module
+module: scenarios
+updatedAt: '2026-12-12'
+related: [workflow, compare]
+sources: [codex-best-practices, claude-best-practices, opencode-tui]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+每篇情境完整走一個主平台，另附 Codex、Claude Code 和 OpenCode 的差異及替代步驟。選擇對應版本的操作，不要把看似相同的 slash command 當成相同行為。
+
+| 任務 | 主平台 | 會用到的能力 |
+| --- | --- | --- |
+| [從零開發網站](/scenarios/new-website/) | Codex | Plan、Goal、Review |
+| [大型程式碼重構](/scenarios/large-refactor/) | Claude Code | Plan、branch、Review |
+| [Debug 與 Troubleshooting](/scenarios/debugging/) | OpenCode V2 | Plan agent、Explore、Build |
+| [長時間任務管理](/scenarios/long-running-work/) | Codex | Goal、Status、Resume |
+| [Context 與 Token Usage 管理](/scenarios/context-budget/) | Claude Code | Context、Compact、新 session |
+| [建立 Agent Knowledge Base](/scenarios/knowledge-base/) | OpenCode V2 | instructions、Skills、新 session |
+| [Skills 與 MCP 整合](/scenarios/skills-and-mcp/) | OpenCode V2 | Skill discovery、MCP、permissions |
+| [Code Review 與品質驗收](/scenarios/code-review/) | Claude Code | code-review、測試、人工驗收 |
+| [Automation 與持續維運](/scenarios/automation-maintenance/) | Codex App | Scheduled Tasks、worktree、執行紀錄 |
+
+## 開始前
+
+記錄平台與版本、工作目錄、Git 狀態、必要憑證、可執行測試和允許的副作用。每篇的範例 prompt 可直接改寫，但要替換 repo、命令和驗收條件。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

@@ -1,0 +1,37 @@
+---
+title: Agent Instructions
+description: 將專案的持續規則寫成範圍清楚、可檢查且不混入任務細節的指令。
+kind: module
+module: instructions
+updatedAt: '2026-12-12'
+related: [instructions/agent-instructions, skills/agent-skills, scenarios/knowledge-base]
+sources: [codex-best-practices, claude-best-practices, opencode-agents]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 指令檔的角色
+
+Agent instruction file 用來描述跨任務都要遵守的專案慣例，例如測試命令、套件結構、API 相容要求和不得觸碰的目錄。它不是整份產品需求，也不應塞入只適用於一次工作的臨時 prompt。
+
+## 寫出能執行的規則
+
+好的規則可由工作結果判斷是否遵守：
+
+```markdown
+- 新增 API endpoint 時，同步更新 `openapi.yaml` 和 `api-contract` tests。
+- 修改 TypeScript 後執行 `npm run typecheck`。
+- 不要編輯 `src/generated/`；更新 generator input 後重新產生。
+```
+
+避免「保持品質」「寫乾淨程式」這類沒有可觀察行動的句子。每條規則要短，並指出適用範圍或驗證方法。
+
+## 分層與優先序
+
+不同 Harness 對全域、專案、子目錄和使用者設定的載入規則各不相同。建立資料庫前先查該平台的官方規則；將只適用於一個子目錄的細節放在該目錄附近，避免全域檔案過長。
+
+從[Agent Instructions 詳解](/instructions/agent-instructions/)查看 Codex、Claude Code 和 OpenCode 的檔名及位置。要封裝可重複操作流程時，用 [Agent Skills](/skills/agent-skills/) 而非把流程貼到所有 session。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

@@ -1,0 +1,54 @@
+---
+title: 大型程式碼重構
+description: 用 Claude Code 先盤點影響面，切出可測批次，並以對話分支比較方案。
+kind: scenario
+primaryPlatform: claude-code
+primaryVersion: 'Claude Code CLI 2.1.346'
+features: [commands/plan, commands/fork, commands/review, orchestration/subagents]
+updatedAt: '2026-12-12'
+related: [workflow, commands/fork, commands/review]
+sources: [claude-commands, claude-subagents, claude-best-practices]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 任務目標
+
+拆除跨模組的 legacy adapter，同時保留對外 API 行為。先找出所有呼叫端和相依測試，再逐批遷移。
+
+## 前置條件
+
+確認目前分支乾淨、公開 API 和相容性期限清楚、主要測試可執行。列出不能改的資料格式和預計回退方式。
+
+## 操作順序
+
+1. `/plan` 請 Claude Code 掃描 adapter、呼叫端、生成檔和整合測試，輸出遷移批次與每批驗收條件。
+2. 若有兩種拆除策略，在共同決策點用 `/branch` 比較方案。`/branch` 會切到分支對話，原對話可以 `/resume` 回來；若要讓副線背景跑，才考慮 `/fork`。
+3. 每次只遷移一個 package 或 API 邊界，修改後跑最窄的 unit tests，再跑跨模組回歸測試。
+4. 全部遷移後執行 `/code-review`，核對每個發現，再執行完整測試與型別檢查。
+
+## Prompt 範例
+
+```text
+計畫移除 legacy billing adapter。先不要編輯。找出所有 import、動態載入、測試替身和外部契約。按可獨立驗證的 package 分批，對每批列出預期 diff、測試命令、相容風險和回復步驟。不得更改 HTTP 回應或資料表格式。
+```
+
+## 其他平台差異
+
+- **Codex：** `/plan` 做影響面分析；若需同時比較程式分支，可用 `/fork` 並選 managed worktree。用 `/review` 檢查未提交 diff 或基準分支。
+- **OpenCode V2：** Plan agent 先盤點，透過 subagent 委派獨立唯讀搜尋。需要分支對話時使用 `session.fork` action；工作目錄是否隔離另行確認。
+
+## 失敗處理
+
+若發現動態載入或外部消費端無法追蹤，先新增 compatibility test 或保留 adapter shim。遇到生成檔不要手動改，先找產生來源再決定更新流程。
+
+## 驗收標準
+
+- 搜尋不到舊 adapter 的 runtime 引用；生成檔或文件中的歷史用詞有說明。
+- 各批測試通過，公開 API regression tests 保持相同預期。
+- Code review 發現已核對，失敗或跳過的測試有明確說明。
+- diff 可按批次閱讀，回退步驟經作者檢查。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

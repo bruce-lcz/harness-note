@@ -1,0 +1,100 @@
+---
+title: Permissions：界定 Agent 可以做什麼
+description: 比較 Codex sandbox、Claude Code permission modes 和 OpenCode 權限規則。
+kind: feature
+module: tools-mcp
+updatedAt: '2026-12-12'
+related: [tools-mcp/mcp, best-practices, scenarios/skills-and-mcp]
+sources: [codex-cli-commands, codex-scheduled-tasks, claude-permissions, claude-best-practices, opencode-permissions, opencode-v1-release, opencode-migrate-v1]
+support:
+  - platform: codex
+    surface: CLI / App
+    status: supported
+    checkedVersion: 'CLI 0.177.3'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-cli-commands, codex-scheduled-tasks]
+    details: sandbox 決定檔案與網路邊界；approval mode 決定何時需要人核准命令。
+  - platform: claude-code
+    surface: CLI
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-permissions]
+    details: permission modes 和 allow/deny/ask rules 可控制工具操作；適用設定範圍與版本需檢查。
+  - platform: opencode-v2
+    surface: V2 CLI / TUI
+    status: supported
+    checkedVersion: '2.5.1'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-permissions]
+    details: ordered permissions 規則用 allow、ask、deny；last matching rule wins。Policies 只會收緊權限。
+  - platform: opencode-v1
+    surface: V1 CLI / TUI
+    status: supported
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release, opencode-migrate-v1]
+    details: V1 設定欄位使用 permission、bash、task 等舊名稱；勿貼入 V2 config。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+Permissions 是 Harness 用來限制 Agent 可讀、編輯、執行或連接哪些資源的規則。Sandbox、核准流程、工具權限與外部服務授權是不同控制層，必須一起理解。
+
+## 目的（Purpose）
+
+把 Agent 的可操作範圍縮到完成任務所需的最低程度，並讓有副作用的操作有明確的人工檢查點。規則要能解釋給使用者，也要能用安全任務驗證。
+
+## 運作機制（Mechanism）
+
+Codex 將 sandbox 與 approval mode 分開設定：前者限制執行環境可見或可改的資源，後者決定何時暫停等核准。Claude Code 以 permission mode 搭配規則控制工具操作。OpenCode V2 使用有序規則對 action/resource 給出 `allow`、`ask` 或 `deny`，最後一個符合規則生效；`policies` 是另一層只會收緊權限的控制。
+
+## 使用方式（Usage）
+
+先從只讀檢查開始，再逐項增加必要權限：
+
+```text
+預設拒絕寫入和外網。允許讀取 src/**、執行 git status 與 git diff；任何 package install、commit、push、部署或寫入外部服務都先詢問。完成後列出本次用過的權限與副作用。
+```
+
+檢查規則順序、繼承範圍及實際生效的權限模式。新的工作階段或排程任務也要重查執行環境。
+
+## 適用時機（When to Use）
+
+- 開啟 shell、MCP 或外部服務等高影響工具前。
+- 建立排程、CI agent 或其他無人值守工作。
+- 讓 subagent、reviewer 或自訂 skill 只取得有限工具。
+
+## 不適合時機（When Not to Use）
+
+- 用一條寬泛的 allow 規則解決重複核准，卻沒有檢查被放行的資源。
+- 以 Agent 的「我不會修改檔案」替代真正的工具權限限制。
+- 假設不同版本的 config 欄位或核准模式完全相同。
+
+## 案例（Examples）
+
+除錯任務可允許讀取程式碼、執行指定測試和檢視 Git diff；禁止修改 `.env`、安裝套件及網路連線。若測試確實需要外部 fixture，再只放行 fixture host，並在結束後移除例外。
+
+## 比較（Comparison）
+
+| 控制 | 主要作用 |
+| --- | --- |
+| Permission rule | 哪種工具可對哪個資源操作 |
+| Sandbox | 程序能接觸哪些檔案、網路或系統資源 |
+| Approval | 哪些動作要先暫停讓人核准 |
+| Service credential | Agent 連線到外部服務後可以做什麼 |
+
+## 限制與風險（Limitations）
+
+設定檔可能有優先序、平台差異或繼承規則。核准不代表操作安全，sandbox 也不一定能約束遠端 API 產生的副作用。使用有界測試驗證規則，輪替暴露的憑證，且不要把秘密寫入 prompt、repo 或 log。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

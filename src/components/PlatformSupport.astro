@@ -1,0 +1,70 @@
+---
+import sources from '../../content/data/sources.json';
+
+interface SupportItem {
+	platform: 'codex' | 'claude-code' | 'opencode-v2' | 'opencode-v1';
+	surface: string;
+	status: 'supported' | 'unsupported' | 'unconfirmed';
+	checkedVersion: string;
+	checkedAt: string;
+	sourceIds: string[];
+	details?: string;
+	conditions?: string;
+	alternative?: string;
+	introducedIn?: string;
+	verifiedOn?: string;
+	syntax?: string;
+}
+
+const { items = [] } = Astro.props as { items?: SupportItem[] };
+const sourceById = new Map(sources.map((source) => [source.id, source]));
+const platformLabels: Record<SupportItem['platform'], string> = {
+	codex: 'Codex',
+	'claude-code': 'Claude Code',
+	'opencode-v2': 'OpenCode V2',
+	'opencode-v1': 'OpenCode V1',
+};
+const statusLabels: Record<SupportItem['status'], string> = {
+	supported: '已支援',
+	unsupported: '未支援',
+	unconfirmed: '尚未確認',
+};
+---
+
+<section id="platform-support" class="platform-support" aria-label="平台支援（Platform Support）">
+	<p class="section-intro">支援狀態只適用於下列介面、版本及查核日期；未找到文件證據時標示為尚未確認。</p>
+	<div class="support-records">
+		{items.map((item) => (
+			<article class="support-record">
+				<div class="support-record__heading">
+					<h3>{platformLabels[item.platform]}</h3>
+					<span class:list={['support-status', `support-status--${item.status}`]}>{statusLabels[item.status]}</span>
+				</div>
+				<p class="support-record__scope">{item.surface} · 查核版本 {item.checkedVersion} · {item.checkedAt}</p>
+				{item.details && <p>{item.details}</p>}
+				{item.conditions && <p><strong>條件：</strong>{item.conditions}</p>}
+				{item.alternative && <p><strong>替代方式：</strong>{item.alternative}</p>}
+				{item.verifiedOn && <p><strong>實際驗證環境：</strong>{item.verifiedOn}</p>}
+				<ul class="support-record__sources" aria-label={`${platformLabels[item.platform]} 來源`}>
+					{item.sourceIds.map((id) => {
+						const source = sourceById.get(id);
+						return source && <li><a href={`#source-${id}`}>{source.title}</a></li>;
+					})}
+				</ul>
+			</article>
+		))}
+	</div>
+</section>
+
+<style>
+	.platform-support { margin-block: 2.5rem; }
+	.section-intro { color: var(--sl-color-gray-2); }
+	.support-record { border-top: 1px solid var(--sl-color-hairline); padding: 1rem 0 1.25rem; }
+	.support-record__heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
+	.support-record__heading h3 { margin: 0; font-size: 1.05em; }
+	.support-record__scope { margin-block: .35rem .65rem; color: var(--sl-color-gray-2); font-size: .9em; }
+	.support-status { display: inline-block; border: 1px solid currentColor; padding: .15rem .45rem; color: var(--sl-color-accent); font-size: .8em; font-weight: 650; line-height: 1.4; }
+	.support-status--unsupported { color: var(--sl-color-red-high); }
+	.support-status--unconfirmed { color: var(--sl-color-orange-high); }
+	.support-record__sources { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-block: .5rem 0; padding: 0; list-style: none; font-size: .88em; }
+</style>

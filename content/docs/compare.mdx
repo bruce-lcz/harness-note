@@ -1,0 +1,35 @@
+---
+title: Platform Comparison
+description: 依官方文件比較 Codex、Claude Code、OpenCode V2 和 V1 的功能、介面與版本限制。
+kind: comparison
+updatedAt: '2026-12-12'
+related: [platforms/codex, platforms/claude-code, platforms/opencode]
+sources: [codex-release, claude-release, opencode-v2-release, opencode-v1-release]
+---
+
+import PlatformComparison from '@components/PlatformComparison.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 查核基準
+
+查核日：**2026-12-12**。Codex CLI 0.177.3、Claude Code 2.1.346、OpenCode V2 2.5.1、OpenCode V1 1.19.6。Codex desktop app 的功能另外標示表面；各欄資料來自 feature page 的支援紀錄，更新文章即更新比較表。
+
+<PlatformComparison />
+
+## 狀態讀法
+
+- **已支援：** 在所列版本或官方文件範圍中有直接證據；仍可能受模型、方案、設定或表面限制。
+- **未支援：** 官方文件明確指出該版本或介面不提供該能力。
+- **尚未確認：** 目前查核未找到足以確認的官方證據。這不代表功能不存在。
+
+具體的替代操作和差異寫在每篇[功能說明](/commands/)。特別注意 `Plan` 可能是模式、Agent 或自訂命令；`Review` 可能是內建工具或 prompt template。請按功能語意和執行方式比較，不只看 command 字串。
+
+## 平台專頁
+
+- [Codex](/platforms/codex/)：CLI、桌面 App 和 web/cloud 的操作範圍。
+- [Claude Code](/platforms/claude-code/)：session、command、skills 和遠端排程差異。
+- [OpenCode](/platforms/opencode/)：V1 與 V2 的設定及功能邊界。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

@@ -1,0 +1,95 @@
+---
+title: Subagent：將有限範圍的工作委派出去
+description: 說明子 Agent 的上下文、工具和回報邊界，以及與 Fork、平行對話的差異。
+kind: feature
+module: orchestration
+updatedAt: '2026-12-12'
+related: [commands/fork, skills/agent-skills, scenarios/large-refactor, scenarios/debugging]
+sources: [codex-cli-commands, claude-subagents, opencode-agents, opencode-tools, opencode-v1-release]
+support:
+  - platform: codex
+    surface: CLI / App
+    status: supported
+    checkedVersion: 'CLI 0.177.3'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-cli-commands]
+    details: 當前 CLI 參考列出 /subagents，可切換、檢查或繼續子 Agent thread；具體建立方式依可用模型和表面確認。
+  - platform: claude-code
+    surface: CLI
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-subagents]
+    details: 支援內建與自訂 subagent，可使用獨立上下文和工具設定。
+  - platform: opencode-v2
+    surface: V2 CLI / TUI
+    status: supported
+    checkedVersion: '2.5.1'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-agents, opencode-tools]
+    details: subagent 在獨立 child session 背景執行；parent 和 child 可有不同權限與模型設定。
+  - platform: opencode-v1
+    surface: V1 CLI / TUI
+    status: unconfirmed
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release]
+    alternative: 不依 V2 的 mode 和 child-session 行為推斷 V1。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+Subagent 是被主要 Agent 委派的子工作者，通常有自己的任務提示、工具權限和部分獨立上下文。它完成後回報給主要 Agent，由主要 Agent 整合結果。
+
+## 目的（Purpose）
+
+將能獨立完成的探索或檢查拆開，讓主 Agent 保留足夠上下文處理整體決策。常見工作包括追蹤資料流、盤點呼叫端和獨立檢查 diff。
+
+## 運作機制（Mechanism）
+
+Claude Code 的 subagent 依其任務設定在獨立上下文工作，完成後將摘要回傳。OpenCode V2 的 child session 在背景執行，父層會收到 child 暫停或完成時的報告；父層的 subagent permission 決定可啟動哪些子 Agent，child 使用自己的設定。Codex 的 `/subagents` 文件確認可管理活動中的子 Agent thread，但建立方式可能隨表面和模型改變。
+
+## 使用方式（Usage）
+
+提供範圍、禁止事項和回傳格式：
+
+```text
+請探索目前 repo 的 OAuth refresh 流程。只讀檔案，不做修改，不新增 subagent。回報入口、核心檔案、錯誤路徑和可執行測試；每項都附路徑與行號。
+```
+
+主 Agent 收到報告後要抽查證據，必要時再交付另一個 reviewer 查驗。避免把多個子任務指派給同一批重疊檔案。
+
+## 適用時機（When to Use）
+
+- 子任務邊界清楚，成果能以檔案、行號或資料表表示。
+- 多個探索彼此獨立，且主 Agent 要同時保留全局設計。
+- 子任務適合唯讀或可限制寫入範圍。
+
+## 不適合時機（When Not to Use）
+
+- 工作很短，啟動與整合成本會超過直接處理。
+- 子任務高度相依或需要頻繁共享狀態。
+- 多個 Agent 會同時編輯同一工作目錄，沒有隔離策略。
+
+## 案例（Examples）
+
+大型重構前，讓一個子 Agent 盤點 public API 呼叫端，另一個檢視 migration tests。兩者都只讀並回報證據。主 Agent 整合清單、提出批次順序，再由主工作區一次執行和驗收。
+
+## 比較（Comparison）
+
+Subagent 是短期且有回報關係的委派；Fork 建立另一個保留原對話脈絡的分支；New Session 是獨立對話；並行開多個 session 則沒有必然的父子回報和工具權限邊界。
+
+## 限制與風險（Limitations）
+
+子 Agent 的摘要可能漏掉證據或過度概括。平行工作會消耗額外 tokens，也增加整合成本。主 Agent 需檢查引用、確認檔案仍相符，且不應把子 Agent 的「完成」視為已驗收。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

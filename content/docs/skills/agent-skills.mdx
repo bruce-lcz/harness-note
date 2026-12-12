@@ -1,0 +1,101 @@
+---
+title: Agent Skills：把重複流程封裝成可載入指引
+description: 說明 SKILL.md、skill discovery、按需載入，以及 Skill 和 MCP、instructions 的分工。
+kind: feature
+module: skills
+updatedAt: '2026-12-12'
+related: [instructions/agent-instructions, tools-mcp/mcp, scenarios/knowledge-base, scenarios/skills-and-mcp]
+sources: [codex-skills, claude-skills, opencode-skills, opencode-v1-release, opencode-migrate-v1]
+support:
+  - platform: codex
+    surface: Codex CLI / IDE extension / desktop app
+    status: supported
+    checkedVersion: '官方 Skills 文件查核日 2026-12-12'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-skills]
+    details: standalone skills 支援 Codex CLI、IDE extension 與 desktop app；repository skills 從工作目錄向上探索 .agents/skills，另有 user、admin 與 system scope。
+  - platform: claude-code
+    surface: CLI
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-skills]
+    details: SKILL.md 可含 frontmatter、指令及支援檔案，會按相關性載入；可設定手動呼叫。
+  - platform: opencode-v2
+    surface: V2 CLI / TUI
+    status: supported
+    checkedVersion: '2.5.1'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-skills]
+    details: 在 .opencode/skills/<id>/SKILL.md 建立；也會探索 .claude/skills 和 .agents/skills 相容路徑。
+  - platform: opencode-v1
+    surface: V1 CLI / TUI
+    status: supported
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release, opencode-migrate-v1]
+    details: 已有的 Skill files 和 .opencode/skills 發現方式在 V1/V2 間維持相容；V1 paths 設定結構與 V2 不同。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+Agent Skill 是一個可重用的流程資料夾，通常以 `SKILL.md` 提供名稱、描述和指令，也可附參考文件、範本和腳本。Harness 先看到技能簡介，再視任務載入完整內容。
+
+## 目的（Purpose）
+
+把重複任務的操作方法、品質門檻和輸出格式放在一處，讓每次工作不必從零描述。Skill 適合流程指引；它本身不等於已安裝工具，也不等於具備該服務的帳號權限。
+
+## 運作機制（Mechanism）
+
+各 Harness 會在自己的個人或專案路徑探索 Skill。Claude Code 和 OpenCode 都使用 `SKILL.md` 結構，但發現路徑、呼叫方式和 frontmatter 欄位不同。OpenCode V2 額外探索 `.claude/skills` 和 `.agents/skills` 的相容位置。Codex 文件列出 CLI、IDE extension 和 desktop app 的 standalone skill 支援範圍；repository skill 從目前工作目錄向上探索 `.agents/skills`，另有 user、admin 和 system scope。
+
+## 使用方式（Usage）
+
+建立一個任務邊界清楚、能重現的技能：
+
+```markdown
+---
+name: api-contract-check
+description: Compare API changes with the checked-in contract and list missing compatibility tests.
+---
+
+Read the changed endpoint and its contract. Report mismatches with paths and line numbers.
+Do not edit files. Finish with the exact tests needed for verification.
+```
+
+在 README 或技能說明中寫清楚前置條件、輸入、輸出和失敗時的回報方式。Codex 可用 `$` 提及技能或 `/skills` 選擇；先在小範圍任務試用，再確認實際載入的指引。
+
+## 適用時機（When to Use）
+
+- 有固定步驟或團隊慣例需要重複執行。
+- Prompt 需要參考多個範本或腳本。
+- 要把穩定流程接到排程，並保留方法的單一來源。
+
+## 不適合時機（When Not to Use）
+
+- 工作只會發生一次，加入技能的維護成本高於描述任務。
+- Skill 內有複雜狀態、秘密或大量同步資料；改用程式、MCP server 或受控服務。
+- 描述過於籠統，導致模型在不相干任務中也觸發。
+
+## 案例（Examples）
+
+團隊要每次 PR 都確認 API 契約。Skill 指定先讀 schema，再比較變更路徑，列出缺少的相容測試，最後產生固定格式的 findings。MCP 或 GitHub 工具若未配置，技能必須報明缺失，而非假稱已查過 PR。
+
+## 比較（Comparison）
+
+Skill 提供可載入方法；Project instructions 提供每項任務都應遵守的慣例；Custom command 用固定名稱呼叫 prompt；MCP server 則提供可執行工具或即時資料。讓方法與能力分開，可以單獨檢查權限。
+
+## 限制與風險（Limitations）
+
+Skill 的描述會影響是否被觸發，遺漏的指引不會自動補回。腳本和參考檔也可能過期或攜帶不可信指令。審閱來源內容和執行程式碼，限制所需權限，並把重要規則放進明確、可測的步驟。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

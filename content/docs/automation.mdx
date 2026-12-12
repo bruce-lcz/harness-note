@@ -1,0 +1,27 @@
+---
+title: Automation
+description: 先讓工作流程穩定，再用適合的平台、權限和執行環境安排重複工作。
+kind: module
+module: automation
+updatedAt: '2026-12-12'
+related: [automation/automation, scenarios/automation-maintenance, skills]
+sources: [codex-scheduled-tasks, claude-scheduled-tasks, claude-routines, opencode-changelog]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 核心文章
+
+[Automation：把穩定流程交給排程執行](/automation/automation/)整理 Codex、Claude Code 與 OpenCode V2 的排程入口和執行環境。
+
+## 排程前先手動測試
+
+對 prompt、工具和輸出格式先做一般 session 試跑。排程應只自動啟動已經能重複、且結果可檢查的流程。使用 [Skill](/skills/agent-skills/)維護執行方法，使用 [Permissions](/tools-mcp/permissions/)限制副作用。
+
+## 情境教學
+
+[Automation 與持續維運](/scenarios/automation-maintenance/)以 Codex App 示範從手動試跑到排程驗收，也說明另外兩平台的差異。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

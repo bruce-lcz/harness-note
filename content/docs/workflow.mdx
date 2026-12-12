@@ -1,0 +1,46 @@
+---
+title: Development Workflow
+description: 把需求、探索、計畫、實作、驗證、review 和交付串成可檢查的開發迴圈。
+kind: module
+module: workflow
+updatedAt: '2026-12-12'
+related: [commands/plan, commands/review, best-practices, scenarios/new-website]
+sources: [codex-best-practices, claude-best-practices, opencode-tui]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 一個可追溯的工作迴圈
+
+```mermaid
+flowchart TD
+  A[任務與完成條件] --> B[檢查 repo 與規則]
+  B --> C[探索相關檔案]
+  C --> D[必要時先 Plan]
+  D --> E[小批次修改]
+  E --> F[執行測試與檢查]
+  F --> G{通過且符合需求？}
+  G -- 否 --> C
+  G -- 是 --> H[Review diff]
+  H --> I[整理證據、風險與交接]
+```
+
+## 每一步留下什麼
+
+| 階段 | 可核對的產物 |
+| --- | --- |
+| 定義工作 | 完成條件、排除範圍、受阻時怎麼處理 |
+| 探索 | 相關檔案、目前行為、可重現的問題 |
+| 規劃 | 依賴順序、測試與回復方式 |
+| 實作 | 小範圍 diff、變更理由 |
+| 驗證 | 真實命令和輸出、未能執行的測試 |
+| Review | 缺陷、修正或不採納理由 |
+| 交付 | 檔案清單、結果、風險、下一步 |
+
+## 不同 Harness 的操作
+
+平台指令只是入口。同名功能的執行狀態可能不同，尤其是 Plan、Review、Compact 和 session 管理。先看[平台比較](/compare/)與對應功能文章，確認指令作用範圍，再按本頁迴圈驗收。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

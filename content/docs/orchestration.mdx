@@ -1,0 +1,29 @@
+---
+title: Agent Orchestration
+description: 將有限子任務委派給 Subagent，管理回報、工具權限和整合責任。
+kind: module
+module: orchestration
+updatedAt: '2026-12-12'
+related: [orchestration/subagents, commands/fork, tools-mcp/permissions]
+sources: [claude-subagents, opencode-agents, opencode-tools, codex-cli-commands]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 先確認任務是否能拆
+
+適合委派的子任務有獨立問題、明確資料範圍和可讀取的回報。若幾個工作都要改同一組檔案，拆分不一定會更快，還可能增加合併和重查成本。
+
+## 委派的基本欄位
+
+- 要回答的具體問題或產物。
+- 可讀取和可修改的檔案範圍。
+- 禁止事項與允許的工具。
+- 回報格式、完成條件和未確定事項。
+- 由哪個 session 檢查和整合結果。
+
+參閱[Subagent 操作說明](/orchestration/subagents/)，比較不同 Harness 的父子 session 行為。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

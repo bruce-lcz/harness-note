@@ -1,0 +1,58 @@
+---
+title: 從零開發網站
+description: 用 Codex 從需求分析開始，逐步完成網站骨架、頁面、測試與 Review。
+kind: scenario
+primaryPlatform: codex
+primaryVersion: 'Codex CLI 0.177.3'
+features: [commands/plan, commands/goal, commands/review, tools-mcp/permissions]
+updatedAt: '2026-12-12'
+related: [workflow, commands/plan, commands/review]
+sources: [codex-cli-commands, codex-best-practices, codex-worktrees]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 任務目標
+
+從空 repo 建立一個可部署的產品網站。流程先確認需求和完成條件，再由 Codex 建置；每個階段都能透過 build、檢查和瀏覽器驗收。
+
+## 前置條件
+
+- 確認 Node、package manager、靜態輸出需求和部署目標。
+- Git working tree 乾淨，已準備參考內容、品牌文字和不可假設的產品事實。
+- 把應完成的路由、互動和視窗尺寸寫成清單。
+
+## 操作順序
+
+1. 執行 `/plan`，先盤點套件和路由，要求計畫包括內容結構、樣式系統、響應式策略和驗收命令。先確認相依性和缺失需求。
+2. 設定 `/goal`，將「所有必要頁面完成、build 和指定檢查通過」寫成結束條件，列出遇到外部依賴時停下的方式。
+3. 讓 Codex 先建立最小可顯示頁面及站點導覽，再分批加入內容、搜尋、主題和圖表。每批立即執行對應 build 或檢查。
+4. 檢視 `git diff` 和 `/review` 結果。修正真實發現後重跑檢查，保留命令和輸出。
+
+## Prompt 範例
+
+```text
+建立一個靜態文件網站，面向會寫程式但初次接觸 Agent Harness 的工程師。繁體中文為主，保留實際命令與檔名。頁面需有可鍵盤操作的左側分類導覽、中間長文、右側章節目錄；手機改為單欄。不要新增尚未提供的產品功能或數字。
+
+先在 plan mode 分析 repo 並列出頁面、元件、測試和風險，不修改檔案。開始實作前等待我核准計畫。完成標準：npm run build 通過、所有指定路由可開啟、手機無整頁水平捲動、主導覽和搜尋可鍵盤操作。若需求矛盾或依賴不存在，先回報。
+```
+
+## 其他平台差異
+
+- **Claude Code：** 用 `/plan` 先探索；確認後切換到可編輯模式。若要保留原有分析再試另一個版型，可使用 `/branch`。`/code-review` 對目前 diff 做檢查。
+- **OpenCode V2：** 用 `/agents` 選 Plan agent；核准方案後切換到 Build。V2 的 Plan 是 agent，不是 `/plan` 指令。檢查方式用一般提示或先建立自己的 `/review` command。
+
+## 失敗處理
+
+Build 失敗時保留完整錯誤輸出，先確認是套件、路徑還是設定問題。不要直接大改架構。若預覽與建置結果不同，確認部署 base path、靜態資源 URL 和 client-only script。
+
+## 驗收標準
+
+- 每個指定 route 有頁面且導覽連結正確。
+- 靜態 build 成功；測試命令有實際輸出。
+- 鍵盤可用、焦點清楚，手機寬度沒有整頁水平溢位。
+- Review 發現逐項標記修正、無法重現或不採納理由。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

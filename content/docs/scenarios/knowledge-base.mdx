@@ -1,0 +1,55 @@
+---
+title: 建立 Agent Knowledge Base
+description: 用 OpenCode V2 整理分層 AGENTS.md、專案文件和 Skill，並在新 session 中確認發現結果。
+kind: scenario
+primaryPlatform: opencode
+primaryVersion: 'OpenCode V2 2.5.1'
+features: [instructions/agent-instructions, skills/agent-skills, commands/new-session]
+updatedAt: '2026-12-12'
+related: [instructions, skills/agent-skills, scenarios/skills-and-mcp]
+sources: [opencode-agents, opencode-skills, opencode-tui]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 任務目標
+
+讓新的 OpenCode session 能找到測試方式、套件邊界和禁止事項，而不必把整個內部 wiki 貼入每次 prompt。
+
+## 前置條件
+
+確認 repo 結構、各 package 的 owner、已維護的 README、最常見錯誤和目前可信的測試命令。不要將含敏感資料的內部 wiki 複製到公共 repo。
+
+## 操作順序
+
+1. 在 repo root 寫入短版 `AGENTS.md`，記錄通用命令、package manager、生成檔規則和下層文件連結。
+2. 將只適用於特定子目錄的慣例放在該目錄的 instructions file，不要把所有例外放 root。
+3. 在 `docs/` 放入可信的架構和 API 資料；確認連結可由 repo 相對路徑定位。
+4. 將跨任務流程，例如發布前檢查，封裝成 `.opencode/skills/<skill-id>/SKILL.md`，不要在 instructions 重複貼完整程序。
+5. 執行 `/new` 開新 session，要求 Agent 找出目前目錄適用的測試、規則和範例檔案。
+
+## Prompt 範例
+
+```text
+請讀取本 repo 適用的 instructions，不要修改任何檔案。我要調整 `packages/search` 的 query parser：列出必須遵守的規則、正確測試命令、是否有特定 Skill，以及你依據的檔案路徑。若找不到就明確回報，不要依一般慣例猜測。
+```
+
+## 其他平台差異
+
+- **Codex：** 採 `AGENTS.md`；依官方的 root 到子目錄載入規則測試適用範圍。可把共用 Skills 放到團隊確認的技能路徑。
+- **Claude Code：** 採 `CLAUDE.md` 和 Claude 的 memory/skills 結構；新 session 仍會載入適用的 project instructions，但不會自動帶入舊對話內容。
+
+## 失敗處理
+
+如果新 session 說不出命令，先檢查啟動目錄和檔案命名，再確認 instruction 是否被正確發現。若檔案過長，拆出深層規則並在適用處連結；不要用多份互相矛盾的規則反覆覆蓋。
+
+## 驗收標準
+
+- 新 session 正確指出適用指令、測試命令和相關文件。
+- 同層及深層規則各自出現在預期範圍。
+- Skills 僅描述重複流程，沒有重複常設規則。
+- 文件不含憑證、過時命令或無法訪問的連結。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

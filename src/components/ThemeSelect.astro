@@ -1,0 +1,49 @@
+---
+---
+
+<label class="theme-control">
+	<span>顯示</span>
+	<select data-hn-theme aria-label="選擇淺色、深色或跟隨系統">
+		<option value="light" selected>淺色</option>
+		<option value="dark">深色</option>
+		<option value="auto">跟隨系統</option>
+	</select>
+</label>
+
+<script>
+	const key = 'harness-note-theme';
+	type Theme = 'light' | 'dark' | 'auto';
+
+	const prefersLight = () => matchMedia('(prefers-color-scheme: light)').matches;
+	const readTheme = (): Theme => {
+		try {
+			const value = localStorage.getItem(key);
+			return value === 'dark' || value === 'auto' || value === 'light' ? value : 'light';
+		} catch {
+			return 'light';
+		}
+	};
+	const applyTheme = (theme: Theme) => {
+		document.documentElement.dataset.theme = theme === 'auto' ? (prefersLight() ? 'light' : 'dark') : theme;
+		document.querySelectorAll<HTMLSelectElement>('[data-hn-theme]').forEach((select) => { select.value = theme; });
+	};
+
+	const current = readTheme();
+	applyTheme(current);
+	document.querySelectorAll<HTMLSelectElement>('[data-hn-theme]').forEach((select) => {
+		select.addEventListener('change', () => {
+			const value = select.value as Theme;
+			try { localStorage.setItem(key, value); } catch { /* Theme still changes for this page view. */ }
+			applyTheme(value);
+		});
+	});
+	matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+		if (readTheme() === 'auto') applyTheme('auto');
+	});
+</script>
+
+<style>
+	.theme-control { display: inline-flex; align-items: center; gap: .35rem; color: var(--sl-color-gray-2); font-size: .8rem; }
+	.theme-control select { min-height: 2.5rem; border: 1px solid var(--sl-color-hairline); padding: .35rem .55rem; background: transparent; color: var(--sl-color-white); font: inherit; cursor: pointer; }
+	.theme-control option { background: var(--sl-color-bg-nav); color: var(--sl-color-white); }
+</style>

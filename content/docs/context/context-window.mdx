@@ -1,0 +1,40 @@
+---
+title: Context Window：模型單次可用的工作空間
+description: 區分 context window、token usage 與永久記憶，並用可觀察資料排查上下文不足。
+kind: concept
+module: context
+updatedAt: '2026-12-12'
+related: [context/compact, context/thinking, scenarios/context-budget]
+sources: [claude-context, claude-commands, codex-cli-commands, opencode-compaction]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 定義
+
+Context window 是模型處理一個請求時可用的 token 空間。Harness 可能把系統指令、對話、檔案片段、工具定義和工具回應加入其中；可用容量依模型及服務設定而異。
+
+## 常被混在一起的概念
+
+| 名稱 | 意義 |
+| --- | --- |
+| Context window | 模型單次可見及處理的資訊空間 |
+| Token usage | 請求和回應消耗的 token 數；有時也影響成本 |
+| Project memory/instructions | 不同 session 可能重複載入的規則 |
+| Session history | Harness 保存、日後可恢復的對話紀錄 |
+
+對話存在於磁碟或雲端保存紀錄，不代表所有內容仍同時在模型當前視窗中。
+
+## 用量追蹤方法
+
+先使用平台提供的 context 或 usage 檢視工具。找出大筆輸出、重複檔案內容或載入過多的工具定義；再決定是否 Compact、縮短任務範圍或另開 session。
+
+## 連結
+
+- [Compact：壓縮工作階段上下文](/context/compact/)
+- [Thinking：依任務選擇推理投入](/context/thinking/)
+- [Context 與 Token Usage 管理情境](/scenarios/context-budget/)
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

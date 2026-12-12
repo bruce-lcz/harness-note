@@ -1,0 +1,33 @@
+---
+title: Harness Commands
+description: 查詢 Goal、Plan、Review、Compact、New Session、Fork 與 Resume 的作用及平台差異。
+kind: module
+module: commands
+updatedAt: '2026-12-12'
+related: [compare, workflow]
+sources: [codex-cli-commands, claude-commands, opencode-tui, opencode-migrate-v1]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 優先功能
+
+| 功能 | 用途 |
+| --- | --- |
+| [Goal](/commands/goal/) | 設定跨回合工作的完成條件和停止條件 |
+| [Plan](/commands/plan/) | 先分析、列步驟和驗收方式 |
+| [Review](/commands/review/) | 對明確 diff 找出可定位的潛在缺陷 |
+| [New Session](/commands/new-session/) | 將不同任務的對話分開 |
+| [Fork](/commands/fork/) | 保留原對話並嘗試另一條路 |
+| [Resume](/commands/resume/) | 找回已保存的工作階段 |
+| [Compact](/context/compact/) | 摘要較早內容，釋放 context window |
+
+## 使用指令前
+
+確認平台、版本和執行介面。以 slash command 為名的功能可能是獨立 agent、dialog command、custom prompt 或 session action；執行結果不一定相同。
+
+每篇功能文章都有 platform support table，列出已支援、未支援或尚未確認，以及官方來源和查核日期。另見[完整平台比較](/compare/)。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

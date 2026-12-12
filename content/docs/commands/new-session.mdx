@@ -1,0 +1,100 @@
+---
+title: New Session：把新工作和舊上下文分開
+description: 比較 Codex、Claude Code 與 OpenCode 建立新工作階段的方式和差異。
+kind: feature
+module: commands
+updatedAt: '2026-12-12'
+related: [commands/resume, commands/fork, context/compact]
+sources: [codex-cli-commands, claude-commands, opencode-tui, opencode-v1-release]
+support:
+  - platform: codex
+    surface: CLI 與桌面 App
+    status: supported
+    checkedVersion: 'CLI 0.177.3'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-cli-commands]
+    details: /new 開啟新 chat；可加名稱，部分流程提供新 worktree 選項。
+  - platform: claude-code
+    surface: CLI
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-commands]
+    details: /clear 開始空白對話；/new 是別名。專案 memory 與 instructions 仍可能載入。
+  - platform: opencode-v2
+    surface: V2 CLI / TUI
+    status: supported
+    checkedVersion: '2.5.1'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-tui]
+    details: /new 或 Ctrl+X 後按 N 建立獨立 session。
+  - platform: opencode-v1
+    surface: V1 CLI / TUI
+    status: unconfirmed
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release]
+    alternative: 需依 V1 的 session 命令文件確認，勿直接套用 V2 的快捷鍵。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+New Session 建立新的對話工作階段，從較乾淨的對話歷史開始。它不代表新 Git branch，也不保證工作目錄、專案設定或持久指令都不變。
+
+## 目的（Purpose）
+
+把已完成工作和新問題分開，降低前一項任務的假設、長篇輸出和指示干擾當前工作。新 session 也讓不同任務的對話紀錄比較容易搜尋和恢復。
+
+## 運作機制（Mechanism）
+
+各平台在同一專案中建立一段新對話，但目錄和預設 agent 行為有差異。Claude Code 的 `/clear`／`/new` 新開空白 conversation；專案 CLAUDE.md 等規則仍會載入。OpenCode V2 把 session 作為獨立對話，`/new` 沿用啟動目錄（可由設定改為繼承 session 目錄）。Codex `/new` 開新 chat，部分情況可選新 worktree。
+
+## 使用方式（Usage）
+
+開始前留下必要交接記錄：
+
+```text
+完成 API retry 修正。驗收命令是 npm test -- api-client；結果通過。下一個獨立任務是更新 dashboard 文案，請在新 session 進行。
+```
+
+確認目前目錄、分支和未提交變更，再執行各平台的新工作階段操作。
+
+## 適用時機（When to Use）
+
+- 上一個任務已結束，接下來的工作沒有共享問題脈絡。
+- 對話已變長，但新任務不需要那些歷史內容。
+- 要為另一個目標建立可搜尋的獨立紀錄。
+
+## 不適合時機（When Not to Use）
+
+- 仍要沿著同一個分析和工作成果繼續；保留現有 session 或先 Compact。
+- 需要並行嘗試但保留原對話；考慮 [Fork](/commands/fork/) 或 worktree。
+- 預期「新 session」能隔離檔案變更；要用 Git worktree 或獨立 checkout。
+
+## 案例（Examples）
+
+修完登入 cookie 後，使用者改要做 UI 標題文案。先確認前一件事已提交或記錄，再用新 session，避免將安全修正的 API 假設帶進文案任務。
+
+## 比較（Comparison）
+
+| 操作 | 對話歷史 | 檔案隔離 |
+| --- | --- | --- |
+| New Session | 新對話 | 不一定 |
+| Fork | 複製或分支既有對話 | 不一定；另選 worktree 才隔離 |
+| Resume | 接回已保存對話 | 不變更原本檔案工作區 |
+| Compact | 摘要舊內容，延續當前對話 | 無 |
+
+## 限制與風險（Limitations）
+
+新對話常會載入相同專案規則、MCP 工具和工作目錄，因此不等同於乾淨的安全環境。開始前看 `git status`，任務切換時確認沒有未保存的改動。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

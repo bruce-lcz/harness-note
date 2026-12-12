@@ -1,0 +1,44 @@
+---
+title: Context Engineering
+description: 管理 Agent 目前看得到的內容、固定規則、工具結果和上下文預算。
+kind: module
+module: context
+updatedAt: '2026-12-12'
+related: [context/context-window, context/compact, context/thinking, instructions/agent-instructions]
+sources: [codex-best-practices, claude-context, claude-best-practices, opencode-compaction]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## Context 不是整個 repo
+
+模型每次回應只能依目前有效的上下文判斷。上下文通常包含對話、部分檔案、instructions、skills、工具描述和命令輸出；不代表整個 repository 都已讀取。
+
+先指向必要檔案和行為，再問 Agent 根據哪些證據作答。不要用「看完整個專案」替代明確的檔案範圍和驗收條件。
+
+## 哪些資訊最容易佔用空間
+
+- 長對話中的重複決策和探索過程。
+- 大型檔案、完整 log、測試輸出或 generated artifacts。
+- MCP server 載入的工具說明和回應。
+- 每個任務都載入的通用指令或過長 skills。
+
+高品質 Context 的核心不是越多越好，而是本次任務要用的資料清楚、來源可信、時間有效。
+
+## 工程上怎麼管理
+
+1. 將長期有效的規則放在專案 instruction file。
+2. 將重複流程放在 skill，但只按需載入完整指令。
+3. 讓工具回傳摘要或指定片段，避免貼入整份資料。
+4. 工作變長時，使用平台的 context 檢視與 Compact 流程。
+5. 任務已改變時，開新 session，避免累積無關歷史。
+
+細節見[Context Window](/context/context-window/)、[Compact](/context/compact/)和[Thinking](/context/thinking/)。推理 effort 不會擴大 context window，也不能替代缺失資料。
+
+## 驗收上下文是否足夠
+
+要求 Agent 在修改前列出目標、相關檔案、已確認事實和未知點。比對它引用的路徑與目前 checkout。若它描述了未提供的測試結果或過時的檔案內容，先補齊上下文再繼續。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

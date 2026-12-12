@@ -1,0 +1,44 @@
+---
+title: OpenCode 平台指南
+description: 把 OpenCode V2.5.1 與 V1.19.6 分開比較，包含 agents、skills、MCP、session 和 automation。
+kind: platform
+updatedAt: '2026-12-12'
+related: [compare, commands/plan, context/compact, tools-mcp/mcp, orchestration/subagents]
+sources: [opencode-changelog, opencode-v2-release, opencode-v1-release, opencode-migrate-v1, opencode-tui, opencode-agents, opencode-skills, opencode-mcp, opencode-permissions, opencode-compaction, opencode-models]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 查核範圍
+
+主要操作按 OpenCode **V2.5.1** 文件核對；另以 **V1.19.6** 為 legacy 參照。OpenCode V2 的 config、agent 定義和 permission 欄位有破壞性差異；除非已完成版本遷移，不能把 V2 範例直接貼到 V1 專案。
+
+## V2 常用操作
+
+| 需求 | V2 操作 | 注意事項 |
+| --- | --- | --- |
+| 先規劃 | `/agents` 選 Plan | Plan 是 primary agent，不是 `/plan` slash command |
+| 建立新工作 | `/new` 或 Ctrl+X 後 N | 建立獨立 session |
+| 找回舊工作 | `/sessions` 或 Ctrl+X 後 L | 可以切換目錄與歷史 sessions |
+| Fork | command palette 的 `session.fork` | 從訊息分支；預設沒有快捷鍵 |
+| Compact | `session.compact` / `/compact` 支援表面 | 自動 compact 預設啟用，手動流程依 TUI／ACP 表面確認 |
+| 管理 MCP | `opencode mcp add/list`、`/mcps` | V2 local/remote 設定使用 `mcp.servers` |
+| 管理工具權限 | `permissions` | Ordered rules；最後符合規則生效 |
+| 建立 custom command | `.opencode/commands/*.md` | `/review` 等名稱要先由專案定義 |
+| 建立排程 | `/automation` | V2.4.0 起的 changelog 記錄 prompt、script、shell 與 MCP event 自動化 |
+
+## V1 遷移時注意
+
+V2 會讀取既有 V1 設定，且多數 V1 config 可原樣使用；原生 V2 格式是可選的遷移。若要手動轉成 V2 欄位，權限的 `permission`、`bash`、`task` 改為 `permissions`、`shell`、`subagent`；Skills paths 設定也有結構差異。V2 的排程、session action 和其他新功能不自動等同於 V1 功能。比較表若未能找到版本文件證據，會標示「尚未確認」。
+
+## 版本查核方法
+
+以 OpenCode changelog 和固定版 GitHub release tag 記錄功能首次出現時間。若使用不同版本，需在比較頁的支援資訊中查看當前版本和 checked date，再回到對應 tag 驗證。
+
+## 查看比較
+
+[開啟平台比較表](/compare/)；另可讀 [Plan](/commands/plan/)、[Skills](/skills/agent-skills/) 和 [MCP](/tools-mcp/mcp/)。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

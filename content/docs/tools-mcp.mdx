@@ -1,0 +1,31 @@
+---
+title: Tools and MCP
+description: 了解內建工具、MCP server、工具權限與外部資料的信任邊界。
+kind: module
+module: tools-mcp
+updatedAt: '2026-12-12'
+related: [tools-mcp/mcp, tools-mcp/permissions, orchestration/subagents]
+sources: [codex-mcp, claude-mcp, opencode-mcp, opencode-permissions, opencode-migrate-v1]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 核心文章
+
+- [MCP：讓 Agent 連接外部工具與資料](/tools-mcp/mcp/)
+- [Permissions：界定 Agent 可以做什麼](/tools-mcp/permissions/)
+
+## 安全的連線順序
+
+1. 先確認 server 來源、公開內容、資料保留方式和授權範圍。
+2. 能使用唯讀工具時先選唯讀。
+3. 只連接當前任務需要的 server，檢查目前可用 tools。
+4. 將寫入、發佈或刪除操作設為人工檢查點。
+
+## 與其他機制的差別
+
+MCP 定義外部工具連接方式，不會替 server 背書，也不保證每個 Harness 有相同 permissions。Skill 可說明何時使用工具；permission 和 sandbox 才會限制哪些操作能實際發生。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

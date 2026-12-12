@@ -1,0 +1,101 @@
+---
+title: Resume：接回保存的工作階段
+description: 說明 session 恢復的選擇方式、工作目錄差異與接續前的核對清單。
+kind: feature
+module: commands
+updatedAt: '2026-12-12'
+related: [commands/new-session, commands/fork, commands/goal, scenarios/long-running-work]
+sources: [codex-cli-commands, claude-commands, claude-sessions, opencode-tui, opencode-v1-release]
+support:
+  - platform: codex
+    surface: CLI 與桌面 App
+    status: supported
+    checkedVersion: 'CLI 0.177.3'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-cli-commands]
+    details: codex resume 可依 session ID 或名稱恢復；--last 和 --all 控制選擇範圍。
+  - platform: claude-code
+    surface: CLI
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-commands, claude-sessions]
+    details: /resume 可依 ID 或名稱選擇對話，也可用 CLI 的 --resume 和 --continue。
+  - platform: opencode-v2
+    surface: V2 CLI / TUI
+    status: supported
+    checkedVersion: '2.5.1'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-tui]
+    details: /sessions 或快捷鍵開啟先前 session；最近 session 也可從 project picker 選取。
+  - platform: opencode-v1
+    surface: V1 CLI / TUI
+    status: unconfirmed
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release]
+    alternative: V1 的 CLI flags 與 session picker 須回到 V1 文件核對。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+Resume 是重新打開已保存的 session，延續其對話歷史。它不保證原本的檔案、分支、MCP server、模型或權限仍維持相同狀態。
+
+## 目的（Purpose）
+
+在暫停、關閉終端或切換專案後接回同一項工作，保留當時的決策和待辦。恢復後先確認工作區現況，避免把「對話裡的狀態」誤當成「磁碟上的狀態」。
+
+## 運作機制（Mechanism）
+
+Codex 依 session ID、名稱或最近 session 尋找保存聊天，預設搜尋範圍受目前目錄影響。Claude Code 以 ID 或名稱恢復同一 session。OpenCode V2 用 session 清單或最近專案導覽回到舊 session。當檔案或 branch 已變動，Agent 會讀到新的工作區內容，即使舊對話仍保留原本說法。
+
+## 使用方式（Usage）
+
+選擇 session 前後都檢查 repository 狀態：
+
+```bash
+git status --short
+# 依平台以 ID 或 session 清單恢復
+git log -1 --oneline
+```
+
+接著提示 Agent 重新檢查未完成事項：
+
+```text
+先讀目前 git status 和相關檔案，再摘要這個 session 尚未完成的工作。指出對話紀錄與目前程式碼不一致的地方，確認後才繼續修改。
+```
+
+## 適用時機（When to Use）
+
+- 工作尚未完成，並要保留原本分析脈絡。
+- 需要確認之前交付的測試結果或決策。
+- 需要接續被中斷或轉到背景執行的工作。
+
+## 不適合時機（When Not to Use）
+
+- 下一項工作無關；建立新 session 避免不必要的上下文。
+- 只需要最終狀態，不需要早期討論；先讀工作紀錄即可。
+- 對話中的檔案版本已過時，且沒有先重新檢查；不可直接依歷史繼續。
+
+## 案例（Examples）
+
+部署前 smoke test 失敗後關掉 terminal。重新 Resume 後，先讀新的部署紀錄與目前 branch，再要求 Agent 根據實際錯誤輸出重現失敗。不能只說「繼續上次工作」，因為工作目錄可能已被其他人更新。
+
+## 比較（Comparison）
+
+Resume 接回同一條對話；Fork 由舊對話另開分支；New Session 建立沒有該對話歷史的新工作；Compact 則保留當前 session 但縮短較早上下文。
+
+## 限制與風險（Limitations）
+
+Session 歷史不會自動回滾程式碼或還原外部狀態。工作目錄不一致時，平台可能要求選目錄或使用不同配置。回復後要用 Git、測試和檔案現況核實上下文。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

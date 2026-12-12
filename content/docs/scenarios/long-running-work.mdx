@@ -1,0 +1,55 @@
+---
+title: 長時間任務管理
+description: 用 Codex Goal 保存完成條件，控制暫停與恢復，並用可檢查的交接記錄延續工作。
+kind: scenario
+primaryPlatform: codex
+primaryVersion: 'Codex CLI 0.177.3'
+features: [commands/goal, commands/resume, context/compact]
+updatedAt: '2026-12-12'
+related: [commands/goal, commands/resume, context/compact]
+sources: [codex-cli-commands, codex-goals, codex-best-practices]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 任務目標
+
+逐步替換舊版事件處理器，工作可能跨多個 session。每次停下都能指出完成項目、未完成項目和下一個可驗收步驟。
+
+## 前置條件
+
+先寫出最終驗收和禁止事項，例如不改外部事件格式、不做資料庫遷移。確認 branch 能保存進度，並把長規格放在 repo 文件中。
+
+## 操作順序
+
+1. 用 `/plan` 盤點依賴，將大任務切成可分開測試的小批次。
+2. 用 `/goal` 設置最終完成條件和受阻時停止的方式；將分批計畫存到專案文件。
+3. 每完成一批都執行測試、確認 diff、更新計畫中的狀態。需要暫停時用 `/goal pause`，並在交接記錄寫出最後通過的命令。
+4. 回來後用 `codex resume <session>` 或 session picker 接回，再檢查 `git status` 和最近提交。用 `/goal` 確認目標仍有效，再繼續。
+5. 如果對話過長而任務脈絡仍相同，才用 `/compact`；先保存精確測試輸出和未完成項目。
+
+## Prompt 範例
+
+```text
+/goal 完成事件處理器遷移。所有舊 handler 的 runtime 引用移除，事件 payload 相容，目標 package 測試和全專案 typecheck 通過。若發現需要修改公開 payload 或資料庫 schema，先停下並回報。
+```
+
+## 其他平台差異
+
+- **Claude Code：** `/goal <condition>` 可讓 Claude 跨回合工作；用 `/resume` 找回 session，並透過 CLAUDE.md 保存團隊長期規則。
+- **OpenCode V2：** 已確認 session 清單與恢復方式及自動 compact，但本次查核未確認有內建 Goal。把完成條件寫在工作文件和每次提示中，避免依賴自訂 `/goal` 名稱。
+
+## 失敗處理
+
+若目標已過時，先重新 plan 再修改 Goal；不要只增加同一 Goal 的文字而不更新分批計畫。測試失敗或無法執行時記錄原始輸出、環境和受阻原因，不把它標成通過。
+
+## 驗收標準
+
+- Goal 能從 session 狀態讀回，完成條件可由命令或 diff 檢查。
+- 每次暫停都有最後通過的檢查與接續步驟。
+- Resume 後確認 repository 現況與未完成項目，避免照過期的對話內容操作。
+- 完成時列出測試、Review 結果和未處理風險。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

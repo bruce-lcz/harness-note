@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+	<style>
+		.bg { fill: #F6F5F0; }
+		.frame { stroke: #26313A; }
+		.pillar { fill: #26313A; }
+		.evidence { fill: #3D647C; }
+		@media (prefers-color-scheme: dark) {
+			.bg { fill: #17212A; }
+			.frame { stroke: #8AB7CE; }
+			.pillar { fill: #EEF2F3; }
+			.evidence { fill: #8AB7CE; }
+		}
+	</style>
+	<rect class="bg" x="0" y="0" width="32" height="32" />
+	<rect class="frame" x="1" y="1" width="30" height="30" stroke-width="2" />
+	<rect class="pillar" x="8" y="8" width="4" height="16" />
+	<rect class="pillar" x="20" y="8" width="4" height="16" />
+	<rect class="evidence" x="12" y="14" width="8" height="4" />
+</svg>

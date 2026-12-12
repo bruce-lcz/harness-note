@@ -1,0 +1,35 @@
+---
+title: Best Practices
+description: 以明確範圍、最小權限、可驗證結果和可恢復工作階段控制 Agent 風險。
+kind: module
+module: best-practices
+updatedAt: '2026-12-12'
+related: [tools-mcp/permissions, workflow, commands/review]
+sources: [codex-best-practices, claude-best-practices, opencode-permissions]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 把任務寫得能驗收
+
+交代要改什麼、不要改什麼、怎樣算成功，以及遇到不確定狀況怎麼停下。越可能產生外部副作用，越要明確要求先提案再執行。
+
+## 每次先確認目前狀態
+
+在開始修改前查看 branch、diff 和相關測試。長期保存的對話不保證工作目錄沒變。Resume 或 Fork 後尤其要讓 Agent 重新讀取磁碟上的現況。
+
+## 用最小權限啟動
+
+只開任務會使用的檔案、命令、MCP server 和網路範圍。排程或自動化再縮小寫入範圍；外部發佈、刪除和資料修改應設人工檢查點。
+
+## 讓結果可重現
+
+要求輸出實際執行的測試命令和結果。明確區分「通過」、「未執行」、「未支援」和「沒有發現」。Review 不能替代測試，測試也不能證明需求全部正確。
+
+## 設計安全的回復方式
+
+把工作拆成可回退的小批次，避免多個 Agent 同時寫相同檔案。保留 commit、worktree 或備份，並記錄回復需要的命令與依賴。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

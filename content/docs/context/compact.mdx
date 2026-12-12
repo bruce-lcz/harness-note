@@ -1,0 +1,95 @@
+---
+title: Compact：壓縮工作階段上下文
+description: 說明對話摘要如何釋放 context window、會遺失什麼，以及何時應改開新工作階段。
+kind: feature
+module: context
+updatedAt: '2026-12-12'
+related: [context/context-window, commands/new-session, scenarios/context-budget]
+sources: [codex-cli-commands, claude-commands, claude-context, claude-best-practices, opencode-compaction, opencode-keybinds, opencode-v1-release]
+support:
+  - platform: codex
+    surface: CLI 與桌面 App
+    status: supported
+    checkedVersion: 'CLI 0.177.3'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-cli-commands]
+    details: /compact 以摘要替換較早對話，縮小目前 chat 使用的上下文。
+  - platform: claude-code
+    surface: CLI
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-commands, claude-context]
+    details: /compact 可帶入摘要焦點；也會在接近視窗上限時自動 compact。
+  - platform: opencode-v2
+    surface: V2 CLI / TUI / ACP
+    status: supported
+    checkedVersion: '2.5.1'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-compaction, opencode-keybinds]
+    details: 自動 compaction 預設啟用；TUI 有 session.compact 動作，ACP 提供 /compact。
+  - platform: opencode-v1
+    surface: V1 CLI / TUI
+    status: unconfirmed
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release]
+    alternative: V1 自動摘要與手動命令需按 V1 文件另行查核。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+Compact 是把較早的對話內容摘要化，減少它在目前 context window 中所佔的空間，讓同一個工作階段能繼續進行。它不是刪除程式碼，也不是把完整歷史無損封存進模型上下文。
+
+## 目的（Purpose）
+
+當對話累積大量探索、命令輸出和重複討論時，Compact 可以為後續工作騰出空間。摘要的焦點會影響接下來還記得哪些細節，因此壓縮前要知道哪些規則不可遺失。
+
+## 運作機制（Mechanism）
+
+Harness 以摘要取代較早訊息。Claude Code 會在接近 context 上限時自動 compact，也允許 `/compact` 指定保留重點。OpenCode V2 在 context 接近模型上限時摘要目前對話，並預設保留約 15,000 tokens 的近期內容；這是設定值，不應當作所有平台共用的保留量。摘要本身是有損的。
+
+## 使用方式（Usage）
+
+先請 Agent 整理接續工作所需資訊，再執行平台的 compact 操作：
+
+```text
+保留目前目標、已確認決策、尚未完成的步驟、測試命令與最後一次失敗的完整錯誤。省略已否決方案和重複的檔案內容。
+```
+
+Compact 後請它先重述目標與下一步；若關鍵限制遺失，補回到指令檔或目前提示。
+
+## 適用時機（When to Use）
+
+- 同一項任務還有清楚的後續步驟，但對話已經太長。
+- 搜尋輸出或重複探索佔據大量上下文。
+- 有一組可明確摘要的決策和未完成事項。
+
+## 不適合時機（When Not to Use）
+
+- 任務已改變或方向無關。先保存必要交接，再用 [New Session](/commands/new-session/) 開新會話。
+- 還需要精確比對早期的原始輸出。先把它存檔或引用成文件。
+- 無法描述哪些內容必須保留；先整理工作紀錄再壓縮。
+
+## 案例（Examples）
+
+正在修資料匯入錯誤，歷史含有多次無效搜尋。壓縮時保留重現輸入、失敗 stack trace 路徑、已排除假設、目前 diff 和待跑回歸測試。接續後先確認上述資訊完整，再讓 Agent 繼續修改。
+
+## 比較（Comparison）
+
+Compact 保留任務連續性但會摘要；New Session 重新建立對話上下文；Resume 重新打開保存的 session；把重要規則放進 instructions，則會在符合範圍的新工作載入。
+
+## 限制與風險（Limitations）
+
+摘要可能遺漏檔名、數值、特殊條件或被否決的決策。工具定義、檔案內容和摘要也會佔用 tokens。重要規格需保存在可查證的檔案，不能只存在一段摘要裡。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

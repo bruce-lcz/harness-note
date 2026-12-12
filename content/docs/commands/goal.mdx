@@ -1,0 +1,107 @@
+---
+title: Goal：讓跨回合工作有明確終點
+description: 比較 Codex 與 Claude Code 的 Goal；說明目標、停止條件和 OpenCode 的查核狀態。
+kind: feature
+module: commands
+updatedAt: '2026-12-12'
+related:
+  - commands/plan
+  - commands/resume
+  - scenarios/long-running-work
+sources: [codex-goals, codex-cli-commands, codex-app-commands, claude-commands, claude-changelog, opencode-agents, opencode-changelog, opencode-v1-release]
+support:
+  - platform: codex
+    surface: CLI 與桌面 App
+    status: supported
+    checkedVersion: 'CLI 0.177.3；Goals 指南標示 CLI 0.128.0 起'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-goals, codex-cli-commands]
+    details: '/goal 可設定、檢視、編輯、暫停、恢復或清除當前聊天的目標。'
+  - platform: claude-code
+    surface: CLI
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-commands, claude-changelog]
+    details: '/goal 設定持續條件；Claude Code 會跨回合工作，直到條件達成或目標被清除。'
+  - platform: opencode-v2
+    surface: V2 CLI / TUI
+    status: unconfirmed
+    checkedVersion: '2.5.1'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-agents, opencode-changelog]
+    alternative: 使用一般提示、session 和排程功能定義工作流程；目前官方文件未確認內建 Goal 生命週期。
+  - platform: opencode-v1
+    surface: V1 CLI / TUI
+    status: unconfirmed
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release]
+    alternative: 未找到官方的 Goal 對應操作。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+Goal 是一個跨回合保留的工作目標，讓 Harness 知道任務要到什麼狀態才算完成。它描述終點，不能代替任務步驟、驗收命令或權限設定。
+
+## 目的（Purpose）
+
+大型工作容易在每次對話後失焦。把成功條件、停止條件和受阻回報方式寫進 Goal，能讓多回合工作保持同一個方向，也方便使用者隨時檢查或修正目標。
+
+## 運作機制（Mechanism）
+
+Codex 把 Goal 附在目前聊天上；`/goal` 可顯示目前目標，`/goal edit`、`pause`、`resume`、`clear` 管理它的生命週期。Claude Code 的 `/goal` 以條件描述持續工作，達成後或因其他原因清除時停止。兩者都不會因此自動保證程式正確，也不會取代權限核准。
+
+## 使用方式（Usage）
+
+先把任務整理成「交付物 + 驗收 + 停止條件」，再設定 Goal：
+
+```text
+/goal 完成設定頁的 email 驗證流程。新增與修改的測試全部通過；若需要更改 API 契約或測試無法執行，先停下並回報原因。
+```
+
+Codex CLI 目標最多 4,000 字元。長規格放在專案文件，Goal 只留一句可持續檢查的完成條件。
+
+## 適用時機（When to Use）
+
+- 工作會跨多個回合或需要等待外部條件。
+- 需要明確定義成功、受阻和停止的狀態。
+- 需要在中途暫停後，確認接續工作仍沿著原目標進行。
+
+## 不適合時機（When Not to Use）
+
+- 一次短問題或單一檔案的小改動；直接說清楚請求和驗收即可。
+- 任務本身尚未拆解，或需求仍在討論中；先用 [Plan](/commands/plan/) 整理範圍。
+- 需要週期性執行；改用 [Automation](/automation/) 並把每次執行的上下文講清楚。
+
+## 案例（Examples）
+
+```text
+/goal 移除 legacy billing adapter。完成後沒有 production 程式碼再引用舊介面，billing 套件測試和全專案型別檢查通過；若遷移需要資料庫變更，先停下並列出風險。
+```
+
+驗收時查看 Git diff、搜尋舊符號、執行指定測試；不要只依賴 Agent 宣告「Goal 已完成」。
+
+## 比較（Comparison）
+
+| 機制 | 管理的內容 |
+| --- | --- |
+| Goal | 跨回合工作終點及停止條件 |
+| Plan | 執行步驟和待決問題 |
+| Project instructions | 多次工作都適用的常設規則 |
+| Automation | 何時或因何事件啟動工作 |
+
+## 限制與風險（Limitations）
+
+Goal 是對話層級的指引，不能確保所有回合都保留每項細節。若驗收標準只在 Goal 中一筆帶過，長工作仍可能略過它。把精確命令和規格寫進版本控制文件，並在每次交付時保存測試輸出與變更摘要。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

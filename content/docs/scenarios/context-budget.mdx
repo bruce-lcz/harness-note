@@ -1,0 +1,54 @@
+---
+title: Context 與 Token Usage 管理
+description: 用 Claude Code 找出上下文來源，選擇 Compact、縮小工具輸出或另開 session。
+kind: scenario
+primaryPlatform: claude-code
+primaryVersion: 'Claude Code CLI 2.1.346'
+features: [context/compact, context/context-window, context/thinking, commands/new-session]
+updatedAt: '2026-12-12'
+related: [context, context/context-window, context/compact]
+sources: [claude-context, claude-commands, claude-best-practices, opencode-compaction]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## 任務目標
+
+在長時間 API 調查中保留目前的失敗重現、已排除假設和下一步測試，同時清掉重複 log 與已完成探索。
+
+## 前置條件
+
+確認目前 session 仍處理同一問題。將原始錯誤、精確數值和必要測試命令存到可追溯的工作紀錄，不讓唯一證據只留在對話裡。
+
+## 操作順序
+
+1. 執行 `/context`，看目前 context 的用量來源，先找出大型輸出、skill 或重複檔案內容。
+2. 若對話任務一致，使用 `/compact` 並給保留焦點，例如 `focus on current root cause, failing reproduction, and next test`。
+3. Compact 後請 Claude 重述目標、已知證據、下一步和不得遺失的限制；檢查是否漏掉原始錯誤或版本資訊。
+4. 若下一項工作已改變，先記錄摘要，再用 `/clear` 開新對話，避免把舊任務脈絡帶過去。
+
+## Prompt 範例
+
+```text
+Compact 時保留：修正前可重現的錯誤、request ID 的必要格式、已排除的兩個假設、目前未提交 diff、下一個測試命令。不要只保留結論；列明哪些 log 檔仍需回頭查看。
+```
+
+## 其他平台差異
+
+- **Codex：** `/status` 顯示 context usage；`/compact` 摘要目前 chat。獨立的新工作用 `/new`，已保存工作用 `/resume`。
+- **OpenCode V2：** compaction 預設自動啟用，可調 `compaction.keep.tokens`；TUI 使用 session compact action。不要把 OpenCode 預設保留量套用到 Claude Code。
+
+## 失敗處理
+
+如果 Compact 後 agent 無法重述必要限制，把它補回明確文件或新提示。當 log 太大、每次摘要後立即重新塞滿 context，先縮小工具輸出或按檔案範圍閱讀，不要反覆壓縮同一份巨大輸出。
+
+## 驗收標準
+
+- 有壓縮前的 context 用量觀察或工作紀錄。
+- Compact 後仍保留目標、重現步驟、必要證據和下一步。
+- 確認原始 log 可重新讀取；任何未執行的檢查都標為未執行。
+- 新 session 的工作不再引用上一任務未確認的假設。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

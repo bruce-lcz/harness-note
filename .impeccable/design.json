@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T09:57:01Z",
+  "title": "Design System: Harness Note",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#F6F5F0", "tonalRamp": ["#0C0B08", "#22221E", "#3B3B37", "#565551", "#72726D", "#908F8B", "#BFBEB9", "#EFEEEA"] },
+      "article": { "role": "neutral", "displayName": "Article White", "canonical": "#FFFFFF", "tonalRamp": ["#0B0B0B", "#222222", "#3A3A3A", "#555555", "#717171", "#8F8F8F", "#BEBEBE", "#EEEEEE"] },
+      "graphite": { "role": "neutral", "displayName": "Graphite", "canonical": "#26313A", "tonalRamp": ["#040C14", "#18232C", "#313C45", "#4B5761", "#67737E", "#84919C", "#B2C0CB", "#E2F1FD"] },
+      "evidence-blue": { "role": "primary", "displayName": "Evidence Blue", "canonical": "#3D647C", "tonalRamp": ["#000D20", "#00253A", "#173F55", "#335A72", "#507790", "#6D95AF", "#9AC4DF", "#CAF5FF"] },
+      "status-rust": { "role": "status", "displayName": "Unsupported Rust", "canonical": "#A94E3C", "tonalRamp": ["#27100C", "#431B14", "#60271D", "#7C382B", "#A94E3C", "#BC6B59", "#D9A093", "#F2E2DC"] },
+      "status-amber": { "role": "status", "displayName": "Unconfirmed Amber", "canonical": "#7C4A13", "tonalRamp": ["#230000", "#3F1100", "#5C2C00", "#7A4810", "#986431", "#B8824F", "#EAB07D", "#FFE1AC"] },
+      "dark-paper": { "role": "neutral", "displayName": "Dark Paper", "canonical": "#17212A", "tonalRamp": ["#040C14", "#19232C", "#313C46", "#4B5761", "#67737E", "#84919C", "#B2C0CC", "#E3F0FD"] },
+      "dark-article": { "role": "neutral", "displayName": "Dark Article", "canonical": "#1D2931", "tonalRamp": ["#030C13", "#17232B", "#303C45", "#4A5760", "#66747D", "#83919B", "#B1C0CB", "#E1F1FC"] },
+      "dark-text": { "role": "neutral", "displayName": "Dark Theme Text", "canonical": "#EEF2F3", "tonalRamp": ["#090C0C", "#1F2223", "#383B3C", "#535657", "#6F7273", "#8C9091", "#BBBEBF", "#EBEFF0"] },
+      "dark-evidence-blue": { "role": "primary", "displayName": "Dark Theme Evidence Blue", "canonical": "#8AB7CE", "tonalRamp": ["#000E1F", "#002638", "#134053", "#305B70", "#4D788D", "#6A96AC", "#98C5DD", "#C8F7FF"] },
+      "dark-status-rust": { "role": "status", "displayName": "Dark Theme Unsupported Rust", "canonical": "#E39A8E", "tonalRamp": ["#260000", "#430704", "#61241D", "#804037", "#9F5C52", "#C07A6F", "#F2A89C", "#FFD8CB"] },
+      "dark-status-amber": { "role": "status", "displayName": "Dark Theme Unconfirmed Amber", "canonical": "#E5B273", "tonalRamp": ["#220000", "#3D1400", "#592F00", "#774A00", "#966726", "#B58446", "#E6B374", "#FFE4A4"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "文章標題。" },
+      "body": { "displayName": "Body", "purpose": "文章正文。" },
+      "label-mono": { "displayName": "Label Mono", "purpose": "文章種類與紀錄識別標籤。" }
+    },
+    "shadows": [
+      { "name": "starlight-medium", "value": "var(--sl-shadow-md)", "purpose": "Starlight 的前後頁導覽、行動目錄展開層與選單控制；隨主題沿用框架值。" }
+    ],
+    "breakpoints": [
+      { "name": "context-rail-stack-min", "value": "40rem" },
+      { "name": "context-rail-stack-max", "value": "71.99rem" },
+      { "name": "context-rail-hide-max", "value": "39.99rem" },
+      { "name": "mobile-toc-hide-min", "value": "72rem" },
+      { "name": "knowledge-nav-desktop-min", "value": "50rem" },
+      { "name": "compact-content-max", "value": "49.99rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Theme Control",
+      "kind": "input",
+      "description": "以可見標籤和具名稱的原生選單切換淺色、深色或系統主題。",
+      "html": "<label class=\"ds-theme-control\"><span>顯示</span><select data-hn-theme aria-label=\"選擇淺色、深色或跟隨系統\"><option value=\"light\">淺色</option><option value=\"dark\">深色</option><option value=\"auto\">跟隨系統</option></select></label>",
+      "css": ".ds-theme-control{display:inline-flex;align-items:center;gap:.35rem;color:var(--sl-color-gray-2,#44535C);font-size:.8rem}.ds-theme-control select{min-height:2.5rem;border:1px solid var(--sl-color-hairline,#D4D7D2);padding:.35rem .55rem;background:transparent;color:var(--sl-color-white,#26313A);font:inherit;cursor:pointer}.ds-theme-control select:hover{border-color:var(--sl-color-hairline-shade,#C8CCC7)}.ds-theme-control select:focus-visible{outline:3px solid var(--sl-color-accent,#3D647C);outline-offset:3px}.ds-theme-control select:active{}"
+    },
+    {
+      "name": "Record Heading and Mobile TOC",
+      "kind": "custom",
+      "description": "文章識別、摘要、平台／版本範圍、日期和 Starlight 原生行動目錄 disclosure。",
+      "html": "<header class=\"ds-record-heading\"><div class=\"ds-record-meta\"><span>功能紀錄</span><span>commands/goal</span></div><h1 id=\"_top\">文章標題</h1><p class=\"ds-record-description\">一句話摘要。</p><div class=\"ds-record-scope\" aria-label=\"平台和版本範圍\"><span>平台／版本範圍</span><ul><li>Codex · CLI 版本</li></ul></div><div class=\"ds-record-dates\"><span>內容更新 2026-12-12</span><span>文件查核 2026-12-12</span></div><div class=\"ds-inline-mobile-toc\"><mobile-starlight-toc><nav aria-labelledby=\"ds-mobile-toc-label\"><details><summary id=\"ds-mobile-toc-label\"><span>本頁內容</span><span>概述</span></summary><div class=\"ds-mobile-toc-dropdown\"><ul><li><a href=\"#details\">細節</a></li></ul></div></details></nav></mobile-starlight-toc></div></header>",
+      "css": ".ds-record-heading{max-width:72ch}.ds-record-meta{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:baseline;color:var(--sl-color-accent,#3D647C);font:600 .74rem/1.5 var(--sl-font-mono,monospace);letter-spacing:.045em}.ds-record-heading h1{margin:.5rem 0 .75rem;color:var(--sl-color-white,#26313A);font-size:clamp(2rem,4vw,2.75rem);line-height:1.2;letter-spacing:-.025em}.ds-record-description{max-width:66ch;margin:0;color:var(--sl-color-gray-2,#44535C);font-size:1.15rem;line-height:1.65}.ds-record-scope{margin-top:1.25rem;padding:.8rem 1rem;background:var(--sl-color-accent-low,#E7ECEA);color:var(--sl-color-text,#26313A)}.ds-record-scope ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:.3rem 0 0;padding:0;list-style:none;font-size:.9rem}.ds-record-dates{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-top:.8rem;color:var(--sl-color-gray-2,#44535C);font-size:.82rem}.ds-inline-mobile-toc{margin-top:1rem}.ds-inline-mobile-toc summary{min-height:2.75rem;border:1px solid var(--sl-color-hairline,#D4D7D2);background:var(--sl-color-bg,#F6F5F0);color:var(--sl-color-white,#26313A)}.ds-inline-mobile-toc summary:focus-visible{outline:3px solid var(--sl-color-accent,#3D647C);outline-offset:2px}.ds-mobile-toc-dropdown{max-height:55vh;overflow-y:auto;background:var(--sl-color-bg-nav,#F6F5F0)}.ds-inline-mobile-toc summary:active{}"
+    },
+    {
+      "name": "Context Sidebar",
+      "kind": "nav",
+      "description": "具標題關聯的頁面目錄、支援範圍和來源證據欄；在中型寬度排到文章後方。",
+      "html": "<aside class=\"ds-context-sidebar\" aria-label=\"本頁導覽與查核紀錄\"><div class=\"ds-context-inner\"><nav aria-labelledby=\"ds-context-toc-title\"><h2 id=\"ds-context-toc-title\">本頁目錄</h2><ul><li><a href=\"#details\">細節</a></li></ul></nav><section aria-labelledby=\"ds-support-scope-title\"><h2 id=\"ds-support-scope-title\">支援範圍</h2><ul><li><strong>Codex</strong><span>已支援</span><small>CLI 版本 · 2026-12-12</small></li></ul><a href=\"#platform-support\">完整支援紀錄</a></section><section aria-labelledby=\"ds-source-evidence-title\"><h2 id=\"ds-source-evidence-title\">來源證據</h2><ul><li><a href=\"#source\">官方產品文件</a><small>Codex · 2026-12-12</small></li></ul><a href=\"#references\">完整來源清單</a></section></div></aside>",
+      "css": ".ds-context-sidebar{padding:1.5rem 1.1rem 2rem;color:var(--sl-color-white,#26313A)}.ds-context-inner{width:min(100%,18rem)}.ds-context-sidebar h2{margin:0 0 .8rem;color:var(--sl-color-gray-2,#44535C);font:650 .75rem/1.45 var(--sl-font-mono,monospace);letter-spacing:.06em;text-transform:uppercase}.ds-context-sidebar section{margin-top:1.6rem;border-top:1px solid var(--sl-color-hairline,#D4D7D2);padding-top:1rem}.ds-context-sidebar ul{margin:0;padding:0;list-style:none}.ds-context-sidebar li{border-top:1px solid var(--sl-color-hairline,#D4D7D2);padding:.6rem 0}.ds-context-sidebar small{display:block;margin-top:.15rem;color:var(--sl-color-gray-2,#44535C);font-size:.75rem;line-height:1.45}.ds-context-sidebar a{color:var(--sl-color-text-accent,#315D76)}.ds-context-sidebar a:hover{color:var(--sl-color-accent-high,#24495E)}.ds-context-sidebar a:focus-visible{outline:3px solid var(--sl-color-accent,#3D647C);outline-offset:3px}.ds-context-sidebar a:active{}"
+    },
+    {
+      "name": "Support Record",
+      "kind": "custom",
+      "description": "以可見狀態文字連同平台、介面、版本、日期和來源表達支援範圍。",
+      "html": "<article class=\"ds-support-record\"><div class=\"ds-support-heading\"><h3>Codex</h3><span class=\"ds-support-status ds-support-status--unsupported\">未支援</span></div><p class=\"ds-support-scope\">CLI · 查核版本 0.177.3 · 2026-12-12</p><p>官方文件明確指出的狀態範圍。</p><ul aria-label=\"Codex 來源\"><li><a href=\"#source\">官方來源</a></li></ul></article>",
+      "css": ".ds-support-record{border-top:1px solid var(--sl-color-hairline,#D4D7D2);padding:1rem 0 1.25rem;color:var(--sl-color-white,#26313A)}.ds-support-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem 1rem}.ds-support-heading h3{margin:0;font-size:1.05em}.ds-support-status{display:inline-block;border:1px solid currentColor;padding:.15rem .45rem;color:var(--sl-color-accent,#3D647C);font-size:.8em;font-weight:650;line-height:1.4}.ds-support-status--unsupported{color:var(--sl-color-red-high,#A94E3C)}.ds-support-status--unconfirmed{color:var(--sl-color-orange-high,#7C4A13)}.ds-support-scope{margin-block:.35rem .65rem;color:var(--sl-color-gray-2,#44535C);font-size:.9em}.ds-support-record a:hover{text-decoration-thickness:.12em}.ds-support-record a:focus-visible{outline:3px solid var(--sl-color-accent,#3D647C);outline-offset:3px}.ds-support-record a:active{}"
+    },
+    {
+      "name": "Platform Comparison",
+      "kind": "custom",
+      "description": "帶常駐捲動提示、可鍵盤聚焦和具輔助技術說明的平台比較表。",
+      "html": "<p class=\"ds-comparison-scroll-hint\" id=\"ds-comparison-scroll-hint\"><span aria-hidden=\"true\">←</span> 表格可水平捲動；向右查看其餘平台欄位 <span aria-hidden=\"true\">→</span></p><div class=\"ds-comparison-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Harness 功能平台比較表\" aria-describedby=\"ds-comparison-scroll-hint\"><table class=\"ds-platform-comparison\"><caption class=\"ds-visually-hidden\">各功能在不同 Harness 介面和版本的文件查核狀態。</caption><thead><tr><th scope=\"col\">功能</th><th scope=\"col\">Codex CLI</th><th scope=\"col\">Claude Code CLI</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"#feature\">功能名稱</a><span>功能描述</span></th><td><strong>支援狀態</strong><small>版本 · 查核日期</small></td><td>支援狀態</td></tr></tbody></table></div>",
+      "css": ".ds-comparison-scroll-hint{display:flex;align-items:center;gap:.45rem;margin:0 0 .5rem;color:var(--sl-color-text-accent,#315D76);font-size:.85rem;font-weight:600}.ds-comparison-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;border:1px solid var(--sl-color-hairline,#D4D7D2)}.ds-comparison-scroll:focus-visible{outline:3px solid var(--sl-color-text-accent,#315D76);outline-offset:3px}.ds-platform-comparison{display:table;width:100%;min-width:66rem;border-collapse:collapse;font-size:.9rem}.ds-platform-comparison caption{text-align:left}.ds-platform-comparison th,.ds-platform-comparison td{padding:.85rem .9rem;border-top:1px solid var(--sl-color-hairline,#D4D7D2);border-right:1px solid var(--sl-color-hairline,#D4D7D2);text-align:left;vertical-align:top}.ds-platform-comparison thead th{background:var(--sl-color-gray-6,#E8EBE8);font-size:.88rem}.ds-platform-comparison a:hover{text-decoration-thickness:.12em}.ds-platform-comparison a:focus-visible{outline:3px solid var(--sl-color-accent,#3D647C);outline-offset:3px}.ds-platform-comparison a:active{}.ds-platform-comparison span,.ds-platform-comparison small{display:block;margin-top:.35rem;color:var(--sl-color-gray-2,#44535C);font-size:.84rem}.ds-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}"
+    },
+    {
+      "name": "Official Source List",
+      "kind": "custom",
+      "description": "文章中的官方參考來源清單，保留連結和查核中繼資料。",
+      "html": "<section class=\"ds-reference-list\" aria-label=\"官方參考來源（References）\"><ul><li id=\"ds-source\"><a href=\"#source-id\">官方產品文件</a><span>Codex · official-guide · 查核 2026-12-12 · CLI 版本</span></li></ul></section>",
+      "css": ".ds-reference-list{margin-block:3rem 2rem}.ds-reference-list ul{padding-inline-start:1.3rem}.ds-reference-list li{margin-block:.8rem;overflow-wrap:anywhere}.ds-reference-list span{display:block;color:var(--sl-color-gray-2,#44535C);font-size:.85em}.ds-reference-list a:hover{text-decoration-thickness:.12em}.ds-reference-list a:focus-visible{outline:3px solid var(--sl-color-accent,#3D647C);outline-offset:3px}.ds-reference-list a:active{}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Evidence Dossier",
+    "overview": "Harness Note 把每項功能呈現為可追溯的紀錄：平台、版本、支援狀態、來源與查核日期緊貼它們所限定的說明。三欄閱讀框架將知識導覽、中央文章與情境目錄／來源證據分開；窄版面優先保留文章閱讀路徑。\n\n紙色頁面底與白色文章面形成輕柔分層。細線、緊湊的等寬字記錄標籤與克制的色彩標出範圍和來源；一般正文保留寬鬆行距。淺色為預設，深色主題沿用相同角色關係；介面不使用卡片網格或裝飾漸層。",
+    "keyCharacteristics": [
+      "以證據和版本範圍帶領閱讀。",
+      "導覽、正文和情境資料分層呈現。",
+      "淺色預設，深色主題依角色換色。"
+    ],
+    "rules": [
+      { "name": "The Adjacent Evidence Rule", "body": "平台、版本、狀態與來源應貼近其限定的說明，讓讀者能在同一閱讀脈絡中辨認依據。", "section": "overview" },
+      { "name": "The Evidence Blue Rule", "body": "以證據藍呈現連結與一般支援狀態；rust 和琥珀色分別留給未支援與尚未確認。", "section": "colors" }
+    ],
+    "dos": [
+      "Do 在限定主張旁放置平台、版本、支援狀態和來源資料。",
+      "Do 淺色頁面以紙色 #F6F5F0 為外層、白色 #FFFFFF 為文章底，並以石墨 #26313A 呈現文字。",
+      "Do 僅以 #A94E3C 和 #7C4A13 標記未支援和尚未確認；保留 3px 可見焦點外框。",
+      "Do 以既有細分隔線整理紀錄，保留比較表水平捲動區和常駐提示。"
+    ],
+    "donts": [
+      "Don't 加入可互換的功能卡片網格、裝飾漸層或資料區的柔和陰影。",
+      "Don't 把每筆紀錄或來源做成填色面板；一般正文保持平靜且寬鬆。",
+      "Don't 把平台、版本、狀態或查核日期從其限定的主張旁移開。"
+    ]
+  }
+}

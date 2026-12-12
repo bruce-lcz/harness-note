@@ -1,0 +1,53 @@
+---
+title: Harness Fundamentals
+description: 認識 Agent Harness 的模型、上下文、工具、執行環境和控制迴圈。
+kind: module
+module: fundamentals
+updatedAt: '2026-12-12'
+related: [instructions/agent-instructions, tools-mcp/mcp, workflow/development-loop]
+sources: [codex-best-practices, claude-best-practices, opencode-tui, opencode-agents]
+---
+
+import SourceList from '@components/SourceList.astro';
+
+## Harness 是什麼
+
+Harness 是讓模型在開發工作中持續取得上下文、選用工具、檢查結果並回應失敗的執行層。模型負責理解和生成；Harness 決定哪些檔案可讀、哪些工具可用、哪些動作要核准，以及工作如何延續。
+
+因此，Agent 的表現不只取決於模型。相同模型放在不同 Harness、不同權限和不同上下文裡，實際能完成的工作可能不同。
+
+## 一次任務如何循環
+
+```mermaid
+flowchart TD
+  A[目標與規則] --> B[取得上下文]
+  B --> C[模型判斷下一步]
+  C --> D{需要工具嗎？}
+  D -- 否 --> E[回報或提出問題]
+  D -- 是 --> F[權限檢查]
+  F --> G[執行工具]
+  G --> H[檢查結果]
+  H --> C
+```
+
+工具的輸出會改變下一輪可見資訊。檔案讀取、shell、MCP、測試和 subagent 都會帶來不同的上下文、權限或成本。遇到不確定狀況，可靠的 Agent 應能先查證或請人決定，而不是持續猜測。
+
+## 五個需要分開檢查的部分
+
+| 部分 | 要問的問題 |
+| --- | --- |
+| Model | 哪個模型在判斷？支援哪些推理設定？ |
+| Context | 哪些對話、指令、檔案和工具結果會被模型看見？ |
+| Tools | Agent 能讀什麼、能執行什麼？ |
+| Runtime | 工作在哪個目錄、分支、sandbox 或雲端執行？ |
+| Control | 哪些動作需要核准？如何停止、恢復和驗收？ |
+
+## 讀文件時的基本核對
+
+記下 Harness 名稱、表面（CLI、IDE、桌面 App 或雲端）、版本、模型和執行環境。特別是指令：`/plan` 在不同產品可能是 plan mode、agent 或自訂 prompt，不能單靠名稱判斷行為。
+
+先從[開發工作流程](/workflow/)了解如何串接這些部件，再按需深入[上下文管理](/context/)、[專案指令](/instructions/)和[MCP](/tools-mcp/mcp/)。
+
+## 官方參考
+
+<SourceList ids={frontmatter.sources} />

@@ -1,0 +1,100 @@
+---
+title: Fork：複製對話以試另一條路
+description: 比較 Codex fork、Claude Code branch/fork，以及 OpenCode 從訊息建立 session 分支的差別。
+kind: feature
+module: commands
+updatedAt: '2026-12-12'
+related: [commands/new-session, commands/resume, orchestration/subagents, scenarios/large-refactor]
+sources: [codex-cli-commands, codex-worktrees, claude-commands, claude-sessions, opencode-keybinds, opencode-v1-release]
+support:
+  - platform: codex
+    surface: CLI 與桌面 App
+    status: supported
+    checkedVersion: 'CLI 0.177.3'
+    checkedAt: '2026-12-12'
+    sourceIds: [codex-cli-commands, codex-worktrees]
+    details: /fork 複製當前聊天；CLI 可 fork 保存的 session，另可選擇建立 managed worktree。
+  - platform: claude-code
+    surface: CLI
+    status: supported
+    checkedVersion: '2.1.346'
+    checkedAt: '2026-12-12'
+    sourceIds: [claude-commands, claude-sessions]
+    details: /branch 切換到保留原對話的分支；/fork 複製到背景 session，兩者用途不同。
+  - platform: opencode-v2
+    surface: V2 CLI / TUI
+    status: supported
+    checkedVersion: '2.5.1'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-keybinds]
+    details: session.fork 動作可從指定訊息建立分支；預設沒有快捷鍵，從 command palette 使用。
+  - platform: opencode-v1
+    surface: V1 CLI / TUI
+    status: unconfirmed
+    checkedVersion: '1.19.6'
+    checkedAt: '2026-12-12'
+    sourceIds: [opencode-v1-release]
+    alternative: 先核對 V1 sessions 文件；TUI keybind 和 fork 行為不能由 V2 文件推斷。
+---
+
+import PlatformSupport from '@components/PlatformSupport.astro';
+import SourceList from '@components/SourceList.astro';
+
+## 定義（Definition）
+
+Fork 從既有對話的某個時間點建立另一條可獨立繼續的對話脈絡。它適合比較替代方案；是否同時分開檔案，取決於平台提供的工作區隔離選項。
+
+## 目的（Purpose）
+
+在不丟棄原對話的前提下，試驗另一個設計、模型或除錯假設。遇到高風險的檔案變更，Fork 搭配獨立 worktree，可把「思路分支」和「工作目錄隔離」一起處理。
+
+## 運作機制（Mechanism）
+
+Codex `/fork` 產生新的 chat ID，原 transcript 不變；CLI 可以 fork 已保存的 session。Claude Code `/branch` 讓使用者切換到新對話分支，`/fork` 則複製到背景 session 並留在原對話。OpenCode V2 的 `session.fork` 從一則訊息建立新 session；該 TUI action 預設沒有快捷鍵，可由 command palette 執行。
+
+## 使用方式（Usage）
+
+在共同決策點做分支，並讓每條路只回答一個比較問題：
+
+```text
+從目前遷移計畫 fork 一份，只評估「雙寫一週再切換」是否比一次性切換更容易回復。先不修改程式碼，列出資料一致性風險和所需驗收指標。
+```
+
+若會同時修改檔案，開啟平台提供的 worktree 或建立自己的 Git worktree。分支完成後比較兩邊 diff，不要直接合併對話中的結論。
+
+## 適用時機（When to Use）
+
+- 比較兩個互斥的實作方案。
+- 需要讓獨立 reviewer 從相同前提開始檢查。
+- 要保留現有進度，同時嘗試另一種除錯方向。
+
+## 不適合時機（When Not to Use）
+
+- 子任務只是找一份資料或掃描檔案，回報後不需保留互動脈絡；使用 [Subagent](/orchestration/subagents/) 更直接。
+- 不需要原脈絡或比較；開 [New Session](/commands/new-session/) 可避免攜帶過多歷史。
+- 兩條分支會同時改同一工作目錄，且沒有檔案隔離；先安排 worktree。
+
+## 案例（Examples）
+
+重構搜尋索引時，主分支保留目前 API，fork 分支試新 schema。兩邊分別輸出 migration plan、搜尋結果相容測試和效能量測方法。最後由人依可回復性和 API 相容要求選擇，並只 cherry-pick 或重新實作選定方案。
+
+## 比較（Comparison）
+
+| 平台操作 | 會話行為 | 工作區是否自動隔離 |
+| --- | --- | --- |
+| Codex `/fork` | 複製 chat 到新 ID | 依 checkout 選擇；CLI 可配 worktree |
+| Claude `/branch` | 切到對話分支，原線可 Resume | 不必然 |
+| Claude `/fork` | 在背景複製對話 | 符合條件時會要求 worktree |
+| OpenCode V2 `session.fork` | 從訊息 fork 新 session | 需另確認目錄／worktree 設定 |
+
+## 限制與風險（Limitations）
+
+Fork 會複製對話，可能同時複製過時假設。兩條工作區若共用檔案，操作仍可能互相覆蓋。分支長期存在也會增加維護成本；決定後應標示被採用方案並封存不再使用的 session。
+
+## 平台支援（Platform Support）
+
+<PlatformSupport items={frontmatter.support} />
+
+## 參考來源（References）
+
+<SourceList ids={frontmatter.sources} />

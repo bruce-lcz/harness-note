@@ -1,0 +1,68 @@
+---
+import TableOfContents from '@astrojs/starlight/components/TableOfContents.astro';
+import sources from '../../content/data/sources.json';
+
+const route = Astro.locals.starlightRoute;
+const data = route.entry.data as typeof route.entry.data & {
+	sources?: string[];
+	support?: Array<{ platform: string; checkedVersion: string; checkedAt: string; status: string }>;
+};
+const sourceById = new Map(sources.map((source) => [source.id, source]));
+const pageSources = (data.sources ?? []).map((id) => sourceById.get(id)).filter((source) => source !== undefined);
+const platformLabels: Record<string, string> = {
+	codex: 'Codex', 'claude-code': 'Claude Code', 'opencode-v2': 'OpenCode V2', 'opencode-v1': 'OpenCode V1',
+};
+const statusLabels: Record<string, string> = { supported: '已支援', unsupported: '未支援', unconfirmed: '尚未確認' };
+---
+
+{route.toc && (
+	<aside class="right-sidebar-panel context-sidebar" aria-label="本頁導覽與查核紀錄">
+		<div class="context-sidebar__inner">
+			<div class="context-sidebar__toc"><TableOfContents /></div>
+			{(data.support?.length ?? 0) > 0 && (
+				<section class="context-sidebar__section" aria-labelledby="support-scope-title">
+					<h2 id="support-scope-title">支援範圍</h2>
+					<ul class="context-records">
+						{data.support?.map((item) => (
+							<li>
+								<strong>{platformLabels[item.platform] ?? item.platform}</strong>
+								<span>{statusLabels[item.status] ?? item.status}</span>
+								<small>{item.checkedVersion} · {item.checkedAt}</small>
+							</li>
+						))}
+					</ul>
+					<a class="context-sidebar__more" href="#platform-support">完整支援紀錄</a>
+				</section>
+			)}
+			{pageSources.length > 0 && (
+				<section class="context-sidebar__section" aria-labelledby="source-evidence-title">
+					<h2 id="source-evidence-title">來源證據</h2>
+					<ul class="context-sources">
+						{pageSources.slice(0, 5).map((source) => (
+							<li>
+								<a href={source.url}>{source.title}</a>
+								<small>{source.platform} · {source.checkedAt}</small>
+							</li>
+						))}
+					</ul>
+					<a class="context-sidebar__more" href="#references">完整來源清單（{pageSources.length}）</a>
+				</section>
+			)}
+		</div>
+	</aside>
+)}
+
+<style>
+	.context-sidebar { padding: 1.5rem 1.1rem 2rem; }
+	.context-sidebar__inner { width: min(100%, 18rem); }
+	.context-sidebar__toc :global(nav) { padding: 0; }
+	.context-sidebar__toc :global(nav > h2), .context-sidebar__section h2 { margin: 0 0 .8rem; color: var(--sl-color-gray-2); font: 700 .8125rem/1.45 var(--sl-font); }
+	.context-sidebar__section { margin-top: 1.6rem; border-top: 1px solid var(--sl-color-hairline); padding-top: 1rem; }
+	.context-records, .context-sources { margin: 0; padding: 0; list-style: none; }
+	.context-records li, .context-sources li { border-top: 1px solid var(--sl-color-hairline); padding: .6rem 0; }
+	.context-records strong { display: block; font-size: .86rem; }
+	.context-records span { display: inline-block; margin-top: .2rem; color: var(--sl-color-accent); font-size: .81rem; font-weight: 650; }
+	.context-records small, .context-sources small { display: block; margin-top: .15rem; color: var(--sl-color-gray-2); font-size: .75rem; line-height: 1.45; }
+	.context-sources a { display: block; font-size: .86rem; line-height: 1.5; }
+	.context-sidebar__more { display: inline-block; margin-top: .65rem; font-size: .82rem; }
+</style>

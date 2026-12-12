@@ -1,0 +1,81 @@
+---
+---
+
+<script>
+	let renderSequence = 0;
+	let renderTimer: number | undefined;
+
+	function variablesFor(theme: string) {
+		const dark = theme === 'dark';
+		return {
+			background: dark ? '#1D2931' : '#FFFFFF',
+			primaryColor: dark ? '#293943' : '#E9ECEA',
+			primaryTextColor: dark ? '#EEF2F3' : '#26313A',
+			primaryBorderColor: dark ? '#7196AA' : '#3D647C',
+			lineColor: dark ? '#9EB5C1' : '#53646F',
+			secondaryColor: dark ? '#34444E' : '#F6F5F0',
+			tertiaryColor: dark ? '#26343C' : '#F1F2EF',
+			fontFamily: 'system-ui, "Microsoft JhengHei", sans-serif',
+		};
+	}
+
+	async function renderDiagrams() {
+		const preBlocks = [...document.querySelectorAll<HTMLPreElement>('pre')].filter((pre) =>
+			pre.dataset.language === 'mermaid' || Boolean(pre.querySelector('code.language-mermaid, code[data-language="mermaid"]'))
+		);
+		if (preBlocks.length === 0) return;
+		const { default: mermaid } = await import('mermaid');
+		const theme = document.documentElement.dataset.theme ?? 'light';
+		mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: variablesFor(theme), flowchart: { htmlLabels: false, curve: 'linear' } });
+		for (const pre of preBlocks) {
+			const figure = pre.closest<HTMLElement>('figure') ?? pre;
+			const code = pre.querySelector('code') ?? pre;
+			const source = pre.innerText?.trim() || code.textContent?.trim();
+			if (!source) continue;
+
+			let details = figure.closest('details.mermaid-source');
+			let visual = (details?.previousElementSibling ?? null) as HTMLElement | null;
+			if (!visual?.classList.contains('mermaid-visual')) {
+				visual = document.createElement('div');
+				visual.className = 'mermaid-visual';
+				visual.setAttribute('role', 'img');
+				visual.setAttribute('aria-label', 'Mermaid 圖表；可展開下方原始碼');
+				figure.parentElement?.insertBefore(visual, figure);
+				if (!details) {
+					details = document.createElement('details');
+					details.className = 'mermaid-source';
+					const summary = document.createElement('summary');
+					summary.textContent = '檢視 Mermaid 原始碼';
+					figure.parentElement?.insertBefore(details, figure);
+					details.append(summary, figure);
+				}
+			}
+
+			try {
+				const id = `harness-note-mermaid-${++renderSequence}`;
+				const result = await mermaid.render(id, source);
+				visual.innerHTML = result.svg;
+				result.bindFunctions?.(visual);
+			} catch {
+				visual.remove();
+				if (details instanceof HTMLDetailsElement) details.open = true;
+			}
+		}
+	}
+
+	function scheduleRender() {
+		window.clearTimeout(renderTimer);
+		renderTimer = window.setTimeout(() => { void renderDiagrams(); }, 40);
+	}
+
+	void renderDiagrams();
+	const themeObserver = new MutationObserver(scheduleRender);
+	themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+
+<style is:global>
+	.mermaid-visual { max-width: 100%; overflow-x: auto; border: 1px solid var(--sl-color-hairline); padding: 1rem; background: var(--sl-color-black); }
+	.mermaid-visual svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+	.mermaid-source { margin-top: .5rem; }
+	.mermaid-source > summary { display: inline-flex; min-height: 2.75rem; align-items: center; cursor: pointer; color: var(--sl-color-text-accent); font-size: .86rem; }
+</style>
