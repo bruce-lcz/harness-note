@@ -5,7 +5,7 @@ kind: scenario
 primaryPlatform: codex
 primaryVersion: 'Codex CLI 0.177.3'
 features: [commands/goal, commands/resume, context/compact]
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-13'
 related: [commands/goal, commands/resume, context/compact]
 sources: [codex-cli-commands, codex-goals, codex-best-practices]
 ---
@@ -37,7 +37,7 @@ import SourceList from '@components/SourceList.astro';
 ## 其他平台差異
 
 - **Claude Code：** `/goal <condition>` 可讓 Claude 跨回合工作；用 `/resume` 找回 session，並透過 CLAUDE.md 保存團隊長期規則。
-- **OpenCode V2：** 已確認 session 清單與恢復方式及自動 compact，但本次查核未確認有內建 Goal。把完成條件寫在工作文件和每次提示中，避免依賴自訂 `/goal` 名稱。
+- **OpenCode：** 已確認 session 清單與恢復方式及自動 compact，但目前未確認有內建 Goal。把完成條件寫在工作文件和每次提示中，避免依賴自訂 `/goal` 名稱。
 
 ## 失敗處理
 

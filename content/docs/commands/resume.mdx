@@ -5,7 +5,7 @@ kind: feature
 module: commands
 updatedAt: '2026-12-12'
 related: [commands/new-session, commands/fork, commands/goal, scenarios/long-running-work]
-sources: [codex-cli-commands, claude-commands, claude-sessions, opencode-tui, opencode-v1-release]
+sources: [codex-cli-commands, claude-commands, claude-sessions, opencode-tui]
 support:
   - platform: codex
     surface: CLI 與桌面 App
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-commands, claude-sessions]
     details: /resume 可依 ID 或名稱選擇對話，也可用 CLI 的 --resume 和 --continue。
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: supported
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-tui]
     details: /sessions 或快捷鍵開啟先前 session；最近 session 也可從 project picker 選取。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: unconfirmed
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release]
-    alternative: V1 的 CLI flags 與 session picker 須回到 V1 文件核對。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ Resume 是重新打開已保存的 session，延續其對話歷史。它不保�
 
 ## 運作機制（Mechanism）
 
-Codex 依 session ID、名稱或最近 session 尋找保存聊天，預設搜尋範圍受目前目錄影響。Claude Code 以 ID 或名稱恢復同一 session。OpenCode V2 用 session 清單或最近專案導覽回到舊 session。當檔案或 branch 已變動，Agent 會讀到新的工作區內容，即使舊對話仍保留原本說法。
+Codex 依 session ID、名稱或最近 session 尋找保存聊天，預設搜尋範圍受目前目錄影響。Claude Code 以 ID 或名稱恢復同一 session。OpenCode 用 session 清單或最近專案導覽回到舊 session。當檔案或 branch 已變動，Agent 會讀到新的工作區內容，即使舊對話仍保留原本說法。
 
 ## 使用方式（Usage）
 

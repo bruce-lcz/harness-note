@@ -5,7 +5,7 @@ kind: feature
 module: tools-mcp
 updatedAt: '2026-12-12'
 related: [tools-mcp/mcp, best-practices, scenarios/skills-and-mcp]
-sources: [codex-cli-commands, codex-scheduled-tasks, claude-permissions, claude-best-practices, opencode-permissions, opencode-v1-release, opencode-migrate-v1]
+sources: [codex-cli-commands, codex-scheduled-tasks, claude-permissions, claude-best-practices, opencode-permissions]
 support:
   - platform: codex
     surface: CLI / App
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-permissions]
     details: permission modes 和 allow/deny/ask rules 可控制工具操作；適用設定範圍與版本需檢查。
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: supported
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-permissions]
     details: ordered permissions 規則用 allow、ask、deny；last matching rule wins。Policies 只會收緊權限。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: supported
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release, opencode-migrate-v1]
-    details: V1 設定欄位使用 permission、bash、task 等舊名稱；勿貼入 V2 config。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ Permissions 是 Harness 用來限制 Agent 可讀、編輯、執行或連接哪�
 
 ## 運作機制（Mechanism）
 
-Codex 將 sandbox 與 approval mode 分開設定：前者限制執行環境可見或可改的資源，後者決定何時暫停等核准。Claude Code 以 permission mode 搭配規則控制工具操作。OpenCode V2 使用有序規則對 action/resource 給出 `allow`、`ask` 或 `deny`，最後一個符合規則生效；`policies` 是另一層只會收緊權限的控制。
+Codex 將 sandbox 與 approval mode 分開設定：前者限制執行環境可見或可改的資源，後者決定何時暫停等核准。Claude Code 以 permission mode 搭配規則控制工具操作。OpenCode 使用有序規則對 action/resource 給出 `allow`、`ask` 或 `deny`，最後一個符合規則生效；`policies` 是另一層只會收緊權限的控制。
 
 ## 使用方式（Usage）
 

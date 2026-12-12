@@ -2,7 +2,7 @@
 import sources from '../../content/data/sources.json';
 
 interface SupportItem {
-	platform: 'codex' | 'claude-code' | 'opencode-v2' | 'opencode-v1';
+	platform: 'codex' | 'claude-code' | 'opencode-v2';
 	surface: string;
 	status: 'supported' | 'unsupported' | 'unconfirmed';
 	checkedVersion: string;
@@ -21,8 +21,7 @@ const sourceById = new Map(sources.map((source) => [source.id, source]));
 const platformLabels: Record<SupportItem['platform'], string> = {
 	codex: 'Codex',
 	'claude-code': 'Claude Code',
-	'opencode-v2': 'OpenCode V2',
-	'opencode-v1': 'OpenCode V1',
+	'opencode-v2': 'OpenCode',
 };
 const statusLabels: Record<SupportItem['status'], string> = {
 	supported: '已支援',
@@ -32,7 +31,7 @@ const statusLabels: Record<SupportItem['status'], string> = {
 ---
 
 <section id="platform-support" class="platform-support" aria-label="平台支援（Platform Support）">
-	<p class="section-intro">支援狀態只適用於下列介面、版本及查核日期；未找到文件證據時標示為尚未確認。</p>
+	<p class="section-intro">支援狀態適用於下列介面與版本；未找到文件證據時標示為尚未確認。</p>
 	<div class="support-records">
 		{items.map((item) => (
 			<article class="support-record">
@@ -40,7 +39,7 @@ const statusLabels: Record<SupportItem['status'], string> = {
 					<h3>{platformLabels[item.platform]}</h3>
 					<span class:list={['support-status', `support-status--${item.status}`]}>{statusLabels[item.status]}</span>
 				</div>
-				<p class="support-record__scope">{item.surface} · 查核版本 {item.checkedVersion} · {item.checkedAt}</p>
+				<p class="support-record__scope">{item.surface} · {item.checkedVersion}</p>
 				{item.details && <p>{item.details}</p>}
 				{item.conditions && <p><strong>條件：</strong>{item.conditions}</p>}
 				{item.alternative && <p><strong>替代方式：</strong>{item.alternative}</p>}
@@ -67,4 +66,5 @@ const statusLabels: Record<SupportItem['status'], string> = {
 	.support-status--unsupported { color: var(--sl-color-red-high); }
 	.support-status--unconfirmed { color: var(--sl-color-orange-high); }
 	.support-record__sources { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-block: .5rem 0; padding: 0; list-style: none; font-size: .88em; }
+	.support-record__sources li + li { margin: 0; }
 </style>

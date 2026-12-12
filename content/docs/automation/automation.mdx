@@ -5,12 +5,12 @@ kind: feature
 module: automation
 updatedAt: '2026-12-12'
 related: [skills/agent-skills, scenarios/automation-maintenance, tools-mcp/permissions]
-sources: [codex-scheduled-tasks, codex-worktrees, claude-scheduled-tasks, claude-routines, opencode-changelog, opencode-v2-release, opencode-v1-release]
+sources: [codex-scheduled-tasks, codex-worktrees, claude-scheduled-tasks, claude-routines, opencode-changelog, opencode-v2-release]
 support:
   - platform: codex
     surface: ChatGPT desktop app / web Scheduled
     status: supported
-    checkedVersion: '官方說明查核日 2026-12-12'
+    checkedVersion: '官方說明'
     checkedAt: '2026-12-12'
     sourceIds: [codex-scheduled-tasks, codex-worktrees]
     details: 桌面 App 可排程本機專案任務；web 可建立雲端任務。Codex CLI 不提供排程管理介面。
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-scheduled-tasks, claude-routines]
     details: 本機排程與雲端 Routines 是不同執行環境；須依帳號、版本及專案設定確認可用性。
   - platform: opencode-v2
-    surface: V2 CLI / TUI / Desktop
+    surface: CLI / TUI / Desktop
     status: supported
     checkedVersion: '2.5.1；automation changelog 自 V2.4.0 起'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-changelog, opencode-v2-release]
     details: 官方 changelog 記錄 /automation 可排程 prompt、Code Mode script、shell command 或 MCP event。
-  - platform: opencode-v1
-    surface: V1
-    status: unconfirmed
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release]
-    alternative: 未找到 V1 提供同一 automation 功能的官方資料。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ Automation 是由時間、事件或人工觸發穩定工作流程的方式。它
 
 ## 運作機制（Mechanism）
 
-排程功能各有不同執行環境。Codex 桌面 App 的本機專案任務需要電腦開機且 App 正在執行；web Scheduled 任務在雲端執行，但不能直接存取本機資料夾。Claude Code 的本機 scheduled task 與 cloud Routines 也須分開看。OpenCode V2 的 `/automation` 可建立按時間或 MCP event 觸發的工作；官方 changelog 說 shell action 建立時需核准一次，並保留每次退出碼和輸出。
+排程功能各有不同執行環境。Codex 桌面 App 的本機專案任務需要電腦開機且 App 正在執行；web Scheduled 任務在雲端執行，但不能直接存取本機資料夾。Claude Code 的本機 scheduled task 與 cloud Routines 也須分開看。OpenCode 的 `/automation` 可建立按時間或 MCP event 觸發的工作；官方 changelog 說 shell action 建立時需核准一次，並保留每次退出碼和輸出。
 
 ## 使用方式（Usage）
 

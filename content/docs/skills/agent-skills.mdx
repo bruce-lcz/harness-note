@@ -5,12 +5,12 @@ kind: feature
 module: skills
 updatedAt: '2026-12-12'
 related: [instructions/agent-instructions, tools-mcp/mcp, scenarios/knowledge-base, scenarios/skills-and-mcp]
-sources: [codex-skills, claude-skills, opencode-skills, opencode-v1-release, opencode-migrate-v1]
+sources: [codex-skills, claude-skills, opencode-skills]
 support:
   - platform: codex
     surface: Codex CLI / IDE extension / desktop app
     status: supported
-    checkedVersion: '官方 Skills 文件查核日 2026-12-12'
+    checkedVersion: '官方 Skills 文件'
     checkedAt: '2026-12-12'
     sourceIds: [codex-skills]
     details: standalone skills 支援 Codex CLI、IDE extension 與 desktop app；repository skills 從工作目錄向上探索 .agents/skills，另有 user、admin 與 system scope。
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-skills]
     details: SKILL.md 可含 frontmatter、指令及支援檔案，會按相關性載入；可設定手動呼叫。
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: supported
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-skills]
     details: 在 .opencode/skills/<id>/SKILL.md 建立；也會探索 .claude/skills 和 .agents/skills 相容路徑。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: supported
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release, opencode-migrate-v1]
-    details: 已有的 Skill files 和 .opencode/skills 發現方式在 V1/V2 間維持相容；V1 paths 設定結構與 V2 不同。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ Agent Skill 是一個可重用的流程資料夾，通常以 `SKILL.md` 提供�
 
 ## 運作機制（Mechanism）
 
-各 Harness 會在自己的個人或專案路徑探索 Skill。Claude Code 和 OpenCode 都使用 `SKILL.md` 結構，但發現路徑、呼叫方式和 frontmatter 欄位不同。OpenCode V2 額外探索 `.claude/skills` 和 `.agents/skills` 的相容位置。Codex 文件列出 CLI、IDE extension 和 desktop app 的 standalone skill 支援範圍；repository skill 從目前工作目錄向上探索 `.agents/skills`，另有 user、admin 和 system scope。
+各 Harness 會在自己的個人或專案路徑探索 Skill。Claude Code 和 OpenCode 都使用 `SKILL.md` 結構，但發現路徑、呼叫方式和 frontmatter 欄位不同。OpenCode 額外探索 `.claude/skills` 和 `.agents/skills` 的相容位置。Codex 文件列出 CLI、IDE extension 和 desktop app 的 standalone skill 支援範圍；repository skill 從目前工作目錄向上探索 `.agents/skills`，另有 user、admin 和 system scope。
 
 ## 使用方式（Usage）
 

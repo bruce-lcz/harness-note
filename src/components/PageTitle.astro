@@ -14,11 +14,10 @@ const recordLabels: Record<string, string> = {
 	guide: '學習指南', platform: '平台資料', comparison: '平台比較',
 };
 const platformLabels: Record<string, string> = {
-	codex: 'Codex', 'claude-code': 'Claude Code', 'opencode-v2': 'OpenCode V2', 'opencode-v1': 'OpenCode V1',
+	codex: 'Codex', 'claude-code': 'Claude Code', 'opencode-v2': 'OpenCode',
 };
 const support = data.support ?? [];
 const scopes = [...new Map(support.map((item) => [item.platform, `${platformLabels[item.platform] ?? item.platform} · ${item.checkedVersion}`])).values()];
-const checkDates = [...new Set(support.map((item) => item.checkedAt))].sort();
 const label = recordLabels[data.kind ?? ''] ?? '知識紀錄';
 ---
 
@@ -37,8 +36,7 @@ const label = recordLabels[data.kind ?? ''] ?? '知識紀錄';
 		</div>
 	)}
 	<div class="record-heading__dates">
-		{data.updatedAt && <span>內容更新 {data.updatedAt}</span>}
-		{checkDates.length > 0 && <span>文件查核 {checkDates.join('、')}</span>}
+		{data.updatedAt && <span>最近更新 <time datetime={data.updatedAt}>{data.updatedAt}</time></span>}
 	</div>
 	{route.toc && <div class="inline-mobile-toc"><MobileTableOfContents /></div>}
 </header>
@@ -55,6 +53,7 @@ const label = recordLabels[data.kind ?? ''] ?? '知識紀錄';
 	.record-heading__scope-label { display: block; margin-bottom: .3rem; font-size: .78rem; font-weight: 700; }
 	.record-heading__scope ul { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; padding: 0; list-style: none; font-size: .9rem; }
 	.record-heading__dates { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .8rem; color: var(--sl-color-gray-2); font-size: .82rem; }
+	@media (min-width: 50rem) { .record-heading__dates { display: none; } }
 	.inline-mobile-toc { margin-top: 1rem; }
 	@media (min-width: 72rem) { .inline-mobile-toc { display: none; } }
 </style>

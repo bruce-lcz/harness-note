@@ -1,6 +1,8 @@
 ---
+const { updatedAt } = Astro.locals.starlightRoute.entry.data as { updatedAt?: string };
 ---
 
+{updatedAt && <span class="theme-updated">最近更新 <time datetime={updatedAt}>{updatedAt}</time></span>}
 <label class="theme-control">
 	<span>顯示</span>
 	<select data-hn-theme aria-label="選擇淺色、深色或跟隨系統">
@@ -43,6 +45,8 @@
 </script>
 
 <style>
+	.theme-updated { color: var(--sl-color-gray-2); font-size: .8rem; white-space: nowrap; }
+	@media (max-width: 49.99rem) { .theme-updated { display: none; } }
 	.theme-control { display: inline-flex; align-items: center; gap: .35rem; color: var(--sl-color-gray-2); font-size: .8rem; }
 	.theme-control select { min-height: 2.5rem; border: 1px solid var(--sl-color-hairline); padding: .35rem .55rem; background: transparent; color: var(--sl-color-white); font: inherit; cursor: pointer; }
 	.theme-control option { background: var(--sl-color-bg-nav); color: var(--sl-color-white); }

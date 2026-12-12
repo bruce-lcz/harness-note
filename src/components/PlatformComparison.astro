@@ -4,8 +4,7 @@ import { getCollection } from 'astro:content';
 const platforms = [
 	{ id: 'codex', label: 'Codex CLI' },
 	{ id: 'claude-code', label: 'Claude Code CLI' },
-	{ id: 'opencode-v2', label: 'OpenCode V2' },
-	{ id: 'opencode-v1', label: 'OpenCode V1' },
+	{ id: 'opencode-v2', label: 'OpenCode' },
 ] as const;
 const statusLabels = { supported: '已支援', unsupported: '未支援', unconfirmed: '尚未確認' } as const;
 const features = (await getCollection('docs', ({ data }) => data.kind === 'feature' && !data.draft))
@@ -21,36 +20,36 @@ function hrefFor(id: string) {
 ---
 
 
-<p class="comparison-note">各功能在不同 Harness 介面和版本的文件查核狀態。選取功能名稱可閱讀細節和來源。</p>
-<p class="comparison-scroll-hint" id="comparison-scroll-hint"><span aria-hidden="true">←</span> 表格可水平捲動；向右查看其餘平台欄位 <span aria-hidden="true">→</span></p>
-<div class="comparison-scroll" tabindex="0" role="region" aria-label="Harness 功能平台比較表" aria-describedby="comparison-scroll-hint">
-	<table class="platform-comparison">
-		<caption class="visually-hidden">各功能在不同 Harness 介面和版本的文件查核狀態。選取功能名稱可閱讀細節和來源。</caption>
+<p class="comparison-note">各功能在不同 Harness 介面和版本的支援狀態。選取功能名稱可閱讀細節和來源。</p>
+<div class="comparison-scroll">
+	<table class="platform-comparison" role="table">
+		<caption class="visually-hidden">各功能在不同 Harness 介面和版本的支援狀態。選取功能名稱可閱讀細節和來源。</caption>
 		<thead>
 			<tr>
-				<th scope="col">功能</th>
-				{platforms.map((platform) => <th scope="col">{platform.label}</th>)}
+				<th scope="col" role="columnheader">功能</th>
+				{platforms.map((platform) => <th scope="col" role="columnheader">{platform.label}</th>)}
 			</tr>
 		</thead>
 		<tbody>
 			{features.map((feature) => (
-				<tr>
-					<th scope="row">
+				<tr role="row">
+					<th scope="row" role="rowheader">
 						<a class="feature-link" href={hrefFor(feature.id)}>{feature.data.title}</a>
 						<span class="feature-description">{feature.data.description}</span>
 					</th>
 					{platforms.map((platform) => {
 						const records = entriesFor(feature, platform.id);
 						return (
-							<td>
+							<td role="cell">
+								<span class="platform-label" aria-hidden="true">{platform.label}</span>
 								{records.length ? records.map((record) => (
 									<div class="comparison-record">
 										<span class:list={['support-status', `support-status--${record.status}`]}>{statusLabels[record.status]}</span>
 										<span class="comparison-version">{record.checkedVersion}</span>
-										<span class="comparison-surface">{record.surface} · {record.checkedAt}</span>
+										<span class="comparison-surface">{record.surface}</span>
 									</div>
 								)) : <span class="comparison-missing">尚未確認</span>}
-								<a class="detail-link" href={`${hrefFor(feature.id)}#platform-support`}>支援細節</a>
+								<a class="detail-link" href={`${hrefFor(feature.id)}#platform-support`} aria-label={`${feature.data.title}：${platform.label}支援細節`}>支援細節</a>
 							</td>
 						);
 					})}
@@ -61,17 +60,15 @@ function hrefFor(id: string) {
 </div>
 
 <style>
-	.comparison-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; border: 1px solid var(--sl-color-hairline); }
+	.comparison-scroll { max-width: 100%; container-type: inline-size; border: 1px solid var(--sl-color-hairline); }
 	.comparison-note { margin-bottom: .75rem; color: var(--sl-color-gray-2); font-size: .9rem; }
-	.comparison-scroll-hint { display: flex; align-items: center; gap: .45rem; margin: 0 0 .5rem; color: var(--sl-color-text-accent); font-size: .85rem; font-weight: 600; }
-	.comparison-scroll:focus-visible { outline: 3px solid var(--sl-color-text-accent); outline-offset: 3px; }
-	.platform-comparison { width: 100%; min-width: 66rem; border-collapse: collapse; font-size: .9rem; }
+	.platform-comparison { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9rem; overflow-wrap: anywhere; }
 	.platform-comparison { display: table; }
 	.platform-comparison caption { text-align: left; }
 	.platform-comparison th, .platform-comparison td { padding: .85rem .9rem; border-top: 1px solid var(--sl-color-hairline); border-right: 1px solid var(--sl-color-hairline); text-align: left; vertical-align: top; }
 	.platform-comparison thead th { background: var(--sl-color-gray-6); font-size: .88rem; }
-	.platform-comparison tbody th { min-width: 14rem; font-weight: 500; }
-	.platform-comparison td { min-width: 12rem; }
+	.platform-comparison tbody th { font-weight: 500; }
+	.platform-label { display: none; }
 	.feature-link { display: block; font-weight: 700; }
 	.feature-description, .comparison-surface { display: block; margin-top: .35rem; color: var(--sl-color-gray-2); font-size: .84rem; }
 	.comparison-record + .comparison-record { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--sl-color-hairline); }
@@ -79,9 +76,16 @@ function hrefFor(id: string) {
 	.detail-link { display: inline-block; margin-top: .65rem; }
 	.comparison-missing { display: inline-block; padding: .2rem 0; }
 	.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-	@media (max-width: 50rem) {
-		.comparison-scroll { margin-inline: -.25rem; }
-		.platform-comparison tbody th, .platform-comparison thead th:first-child { position: sticky; left: 0; z-index: 1; width: 8rem; min-width: 8rem; max-width: 8rem; background: var(--sl-color-bg); }
-		.platform-comparison td { min-width: 11rem; }
+	@container (max-width: 48rem) {
+		.platform-comparison, .platform-comparison tbody { display: block; }
+		.platform-comparison thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+		.platform-comparison tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.platform-comparison tbody th { grid-column: 1 / -1; background: var(--sl-color-gray-7); }
+		.platform-comparison tbody th, .platform-comparison td { display: block; min-width: 0; }
+		.platform-label { display: block; margin-bottom: .35rem; font-weight: 700; }
+	}
+	@container (max-width: 32rem) {
+		.platform-comparison tbody tr { grid-template-columns: 1fr; }
+		.platform-comparison tbody th { grid-column: auto; }
 	}
 </style>

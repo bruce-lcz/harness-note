@@ -2,16 +2,16 @@
 title: Claude Code 平台指南
 description: 了解 Claude Code 指令選單、session 管理、skills、subagents、MCP 和 scheduled tasks。
 kind: platform
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-13'
 related: [compare, commands/goal, commands/fork, commands/review, context/compact]
 sources: [claude-commands, claude-changelog, claude-sessions, claude-skills, claude-mcp, claude-permissions, claude-subagents, claude-scheduled-tasks, claude-routines]
 ---
 
 import SourceList from '@components/SourceList.astro';
 
-## 查核範圍
+## 適用範圍
 
-本頁以 Claude Code **2.1.346** 為查核基準。執行命令前，請在實際 session 用 `/` 查看可用項目；有些 command 會依方案、版本、設定、雲端功能或整合而隱藏。
+本頁以 Claude Code **2.1.346** 為參考版本。執行命令前，請在實際 session 用 `/` 查看可用項目；有些 command 會依方案、版本、設定、雲端功能或整合而隱藏。
 
 ## 常用操作
 
@@ -33,7 +33,7 @@ import SourceList from '@components/SourceList.astro';
 - Skill 是可載入流程；MCP 提供工具和資料；permission mode 和 rules 控制執行權限。
 - Scheduled tasks 和 cloud Routines 有不同執行位置與可存取上下文，不要只依命令名稱推斷。
 
-## 版本查核方法
+## 確認版本
 
 Claude Code changelog 會按版本列出功能變動。本文將 `/goal` 與 `/code-review` 等功能依文件基準記錄；升級後要重查 alias、最低版本、命令可用條件和 plan availability。
 

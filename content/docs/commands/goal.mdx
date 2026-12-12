@@ -1,14 +1,14 @@
 ---
 title: Goal：讓跨回合工作有明確終點
-description: 比較 Codex 與 Claude Code 的 Goal；說明目標、停止條件和 OpenCode 的查核狀態。
+description: 比較 Codex 與 Claude Code 的 Goal；說明目標、停止條件和 OpenCode 的支援狀態。
 kind: feature
 module: commands
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-13'
 related:
   - commands/plan
   - commands/resume
   - scenarios/long-running-work
-sources: [codex-goals, codex-cli-commands, codex-app-commands, claude-commands, claude-changelog, opencode-agents, opencode-changelog, opencode-v1-release]
+sources: [codex-goals, codex-cli-commands, codex-app-commands, claude-commands, claude-changelog, opencode-agents, opencode-changelog]
 support:
   - platform: codex
     surface: CLI 與桌面 App
@@ -25,19 +25,12 @@ support:
     sourceIds: [claude-commands, claude-changelog]
     details: '/goal 設定持續條件；Claude Code 會跨回合工作，直到條件達成或目標被清除。'
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: unconfirmed
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-agents, opencode-changelog]
     alternative: 使用一般提示、session 和排程功能定義工作流程；目前官方文件未確認內建 Goal 生命週期。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: unconfirmed
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release]
-    alternative: 未找到官方的 Goal 對應操作。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';

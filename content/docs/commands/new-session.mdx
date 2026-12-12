@@ -5,7 +5,7 @@ kind: feature
 module: commands
 updatedAt: '2026-12-12'
 related: [commands/resume, commands/fork, context/compact]
-sources: [codex-cli-commands, claude-commands, opencode-tui, opencode-v1-release]
+sources: [codex-cli-commands, claude-commands, opencode-tui]
 support:
   - platform: codex
     surface: CLI 與桌面 App
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-commands]
     details: /clear 開始空白對話；/new 是別名。專案 memory 與 instructions 仍可能載入。
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: supported
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-tui]
     details: /new 或 Ctrl+X 後按 N 建立獨立 session。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: unconfirmed
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release]
-    alternative: 需依 V1 的 session 命令文件確認，勿直接套用 V2 的快捷鍵。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ New Session 建立新的對話工作階段，從較乾淨的對話歷史開始�
 
 ## 運作機制（Mechanism）
 
-各平台在同一專案中建立一段新對話，但目錄和預設 agent 行為有差異。Claude Code 的 `/clear`／`/new` 新開空白 conversation；專案 CLAUDE.md 等規則仍會載入。OpenCode V2 把 session 作為獨立對話，`/new` 沿用啟動目錄（可由設定改為繼承 session 目錄）。Codex `/new` 開新 chat，部分情況可選新 worktree。
+各平台在同一專案中建立一段新對話，但目錄和預設 agent 行為有差異。Claude Code 的 `/clear`／`/new` 新開空白 conversation；專案 CLAUDE.md 等規則仍會載入。OpenCode 把 session 作為獨立對話，`/new` 沿用啟動目錄（可由設定改為繼承 session 目錄）。Codex `/new` 開新 chat，部分情況可選新 worktree。
 
 ## 使用方式（Usage）
 

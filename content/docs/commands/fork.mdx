@@ -5,7 +5,7 @@ kind: feature
 module: commands
 updatedAt: '2026-12-12'
 related: [commands/new-session, commands/resume, orchestration/subagents, scenarios/large-refactor]
-sources: [codex-cli-commands, codex-worktrees, claude-commands, claude-sessions, opencode-keybinds, opencode-v1-release]
+sources: [codex-cli-commands, codex-worktrees, claude-commands, claude-sessions, opencode-keybinds]
 support:
   - platform: codex
     surface: CLI 與桌面 App
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-commands, claude-sessions]
     details: /branch 切換到保留原對話的分支；/fork 複製到背景 session，兩者用途不同。
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: supported
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-keybinds]
     details: session.fork 動作可從指定訊息建立分支；預設沒有快捷鍵，從 command palette 使用。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: unconfirmed
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release]
-    alternative: 先核對 V1 sessions 文件；TUI keybind 和 fork 行為不能由 V2 文件推斷。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ Fork 從既有對話的某個時間點建立另一條可獨立繼續的對話脈
 
 ## 運作機制（Mechanism）
 
-Codex `/fork` 產生新的 chat ID，原 transcript 不變；CLI 可以 fork 已保存的 session。Claude Code `/branch` 讓使用者切換到新對話分支，`/fork` 則複製到背景 session 並留在原對話。OpenCode V2 的 `session.fork` 從一則訊息建立新 session；該 TUI action 預設沒有快捷鍵，可由 command palette 執行。
+Codex `/fork` 產生新的 chat ID，原 transcript 不變；CLI 可以 fork 已保存的 session。Claude Code `/branch` 讓使用者切換到新對話分支，`/fork` 則複製到背景 session 並留在原對話。OpenCode 的 `session.fork` 從一則訊息建立新 session；該 TUI action 預設沒有快捷鍵，可由 command palette 執行。
 
 ## 使用方式（Usage）
 
@@ -85,7 +78,7 @@ Codex `/fork` 產生新的 chat ID，原 transcript 不變；CLI 可以 fork 已
 | Codex `/fork` | 複製 chat 到新 ID | 依 checkout 選擇；CLI 可配 worktree |
 | Claude `/branch` | 切到對話分支，原線可 Resume | 不必然 |
 | Claude `/fork` | 在背景複製對話 | 符合條件時會要求 worktree |
-| OpenCode V2 `session.fork` | 從訊息 fork 新 session | 需另確認目錄／worktree 設定 |
+| OpenCode `session.fork` | 從訊息 fork 新 session | 需另確認目錄／worktree 設定 |
 
 ## 限制與風險（Limitations）
 

@@ -5,7 +5,7 @@ kind: feature
 module: orchestration
 updatedAt: '2026-12-12'
 related: [commands/fork, skills/agent-skills, scenarios/large-refactor, scenarios/debugging]
-sources: [codex-cli-commands, claude-subagents, opencode-agents, opencode-tools, opencode-v1-release]
+sources: [codex-cli-commands, claude-subagents, opencode-agents, opencode-tools]
 support:
   - platform: codex
     surface: CLI / App
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-subagents]
     details: 支援內建與自訂 subagent，可使用獨立上下文和工具設定。
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: supported
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-agents, opencode-tools]
     details: subagent 在獨立 child session 背景執行；parent 和 child 可有不同權限與模型設定。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: unconfirmed
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release]
-    alternative: 不依 V2 的 mode 和 child-session 行為推斷 V1。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ Subagent 是被主要 Agent 委派的子工作者，通常有自己的任務提�
 
 ## 運作機制（Mechanism）
 
-Claude Code 的 subagent 依其任務設定在獨立上下文工作，完成後將摘要回傳。OpenCode V2 的 child session 在背景執行，父層會收到 child 暫停或完成時的報告；父層的 subagent permission 決定可啟動哪些子 Agent，child 使用自己的設定。Codex 的 `/subagents` 文件確認可管理活動中的子 Agent thread，但建立方式可能隨表面和模型改變。
+Claude Code 的 subagent 依其任務設定在獨立上下文工作，完成後將摘要回傳。OpenCode 的 child session 在背景執行，父層會收到 child 暫停或完成時的報告；父層的 subagent permission 決定可啟動哪些子 Agent，child 使用自己的設定。Codex 的 `/subagents` 文件確認可管理活動中的子 Agent thread，但建立方式可能隨表面和模型改變。
 
 ## 使用方式（Usage）
 

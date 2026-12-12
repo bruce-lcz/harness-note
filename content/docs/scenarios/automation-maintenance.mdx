@@ -3,7 +3,7 @@ title: Automation 與持續維運
 description: 先手動驗證巡檢任務，再透過 Codex App Scheduled Tasks 建立低風險、可檢查的排程。
 kind: scenario
 primaryPlatform: codex
-primaryVersion: 'ChatGPT desktop app; scheduled task docs checked 2026-12-12'
+primaryVersion: 'ChatGPT desktop app; scheduled task docs'
 features: [automation/automation, skills/agent-skills, tools-mcp/permissions]
 updatedAt: '2026-12-12'
 related: [automation, skills/agent-skills, tools-mcp/permissions]
@@ -37,7 +37,7 @@ import SourceList from '@components/SourceList.astro';
 ## 其他平台差異
 
 - **Claude Code：** 可評估本機 scheduled tasks 或 cloud Routines。先確認要執行的環境及帳號可用範圍，避免把本機 checkout 誤認為雲端可見。
-- **OpenCode V2：** 官方 changelog 自 V2.4.0 記錄 `/automation`，可排程 prompt、script、shell 或 MCP event；建立 shell automation 時須核准，並檢視每次執行紀錄。V1 不套用這份 V2 操作。
+- **OpenCode：** 官方 changelog 自 V2.4.0 記錄 `/automation`，可排程 prompt、script、shell 或 MCP event；建立 shell automation 時須核准，並檢視每次執行紀錄。
 
 ## 失敗處理
 

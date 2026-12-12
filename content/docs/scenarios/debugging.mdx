@@ -1,9 +1,9 @@
 ---
 title: Debug 與 Troubleshooting
-description: 用 OpenCode V2 將問題重現、假設、證據和修正分開，避免先猜原因再改程式。
+description: 用 OpenCode 將問題重現、假設、證據和修正分開，避免先猜原因再改程式。
 kind: scenario
 primaryPlatform: opencode
-primaryVersion: 'OpenCode V2 2.5.1'
+primaryVersion: 'OpenCode 2.5.1'
 features: [commands/plan, orchestration/subagents, commands/review]
 updatedAt: '2026-12-12'
 related: [workflow, fundamentals, orchestration/subagents]
@@ -22,7 +22,7 @@ import SourceList from '@components/SourceList.astro';
 
 ## 操作順序
 
-1. 執行 `/agents` 選擇 V2 的 Plan agent，請它只讀相關程式和 log，列出最可能的幾個假設以及可區分它們的證據。
+1. 執行 `/agents` 選擇 Plan agent，請它只讀相關程式和 log，列出最可能的幾個假設以及可區分它們的證據。
 2. 讓 Build agent 執行最小重現測試；記下修正前的失敗輸出。
 3. 對較廣泛的程式流，可要求 Explore subagent 只讀追蹤 refresh token 的入口與呼叫端；檢查報告中的檔案路徑和行號。
 4. 根據重現結果修改一個根因，不要同時改 retry、locking 和 timeout 等多個因素。

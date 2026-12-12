@@ -5,7 +5,7 @@ kind: feature
 module: commands
 updatedAt: '2026-12-12'
 related: [workflow/development-loop, scenarios/code-review]
-sources: [codex-cli-commands, codex-app-commands, claude-commands, opencode-commands, opencode-v1-release]
+sources: [codex-cli-commands, codex-app-commands, claude-commands, opencode-commands]
 support:
   - platform: codex
     surface: CLI 與桌面 App
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-commands]
     details: /review 是 /code-review 的別名；可指定 diff、分支、路徑或 PR。
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: unconfirmed
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-commands]
     alternative: 官方提供自訂 commands；/review 必須由專案定義，或以一般提示要求檢視 diff。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: unconfirmed
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release]
-    alternative: 需確認專案自訂命令或外掛，未把名稱相同視為內建支援。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';

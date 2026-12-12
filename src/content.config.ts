@@ -6,7 +6,7 @@ import { z } from 'astro/zod';
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
 
 const supportRecord = z.object({
-	platform: z.enum(['codex', 'claude-code', 'opencode-v2', 'opencode-v1']),
+	platform: z.enum(['codex', 'claude-code', 'opencode-v2']),
 	surface: z.string().min(1),
 	status: z.enum(['supported', 'unsupported', 'unconfirmed']),
 	checkedVersion: z.string().min(1),

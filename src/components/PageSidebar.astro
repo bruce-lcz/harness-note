@@ -10,13 +10,13 @@ const data = route.entry.data as typeof route.entry.data & {
 const sourceById = new Map(sources.map((source) => [source.id, source]));
 const pageSources = (data.sources ?? []).map((id) => sourceById.get(id)).filter((source) => source !== undefined);
 const platformLabels: Record<string, string> = {
-	codex: 'Codex', 'claude-code': 'Claude Code', 'opencode-v2': 'OpenCode V2', 'opencode-v1': 'OpenCode V1',
+	codex: 'Codex', 'claude-code': 'Claude Code', 'opencode-v2': 'OpenCode',
 };
 const statusLabels: Record<string, string> = { supported: '已支援', unsupported: '未支援', unconfirmed: '尚未確認' };
 ---
 
 {route.toc && (
-	<aside class="right-sidebar-panel context-sidebar" aria-label="本頁導覽與查核紀錄">
+	<aside class="right-sidebar-panel context-sidebar" aria-label="本頁導覽與支援資訊">
 		<div class="context-sidebar__inner">
 			<div class="context-sidebar__toc"><TableOfContents /></div>
 			{(data.support?.length ?? 0) > 0 && (
@@ -27,7 +27,7 @@ const statusLabels: Record<string, string> = { supported: '已支援', unsupport
 							<li>
 								<strong>{platformLabels[item.platform] ?? item.platform}</strong>
 								<span>{statusLabels[item.status] ?? item.status}</span>
-								<small>{item.checkedVersion} · {item.checkedAt}</small>
+								<small>{item.checkedVersion}</small>
 							</li>
 						))}
 					</ul>
@@ -41,7 +41,7 @@ const statusLabels: Record<string, string> = { supported: '已支援', unsupport
 						{pageSources.slice(0, 5).map((source) => (
 							<li>
 								<a href={source.url}>{source.title}</a>
-								<small>{source.platform} · {source.checkedAt}</small>
+						<small>{source.platform === 'OpenCode V2' ? 'OpenCode' : source.platform}</small>
 							</li>
 						))}
 					</ul>

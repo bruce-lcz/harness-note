@@ -5,7 +5,7 @@ kind: feature
 module: context
 updatedAt: '2026-12-12'
 related: [context/context-window, commands/plan, scenarios/context-budget]
-sources: [codex-cli-commands, claude-commands, claude-changelog, opencode-models, opencode-v1-release]
+sources: [codex-cli-commands, claude-commands, claude-changelog, opencode-models]
 support:
   - platform: codex
     surface: CLI 與桌面 App
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-commands, claude-changelog]
     details: /effort 和 /model 控制 effort 與模型；可用範圍依模型和設定而異。
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: supported
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-models]
     details: 透過 model variant 選擇 reasoning effort 或 token budget；每個模型支援的 variant 不同。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: unconfirmed
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release]
-    alternative: 逐一核對 V1 provider 和 model variant，不套用 V2 模型目錄。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ Thinking 在此指模型的推理投入或 effort 設定。它通常調整模型
 
 ## 運作機制（Mechanism）
 
-Codex 可在 `/model` 或設定中調整 reasoning effort；Claude Code 以模型選擇和 effort 操作調整可用推理深度；OpenCode V2 使用 model variant，像 `#high`，並由目前模型的 catalog 決定有效選項。不同平台的層級名稱不是可直接一一對應的量尺。
+Codex 可在 `/model` 或設定中調整 reasoning effort；Claude Code 以模型選擇和 effort 操作調整可用推理深度；OpenCode 使用 model variant，像 `#high`，並由目前模型的 catalog 決定有效選項。不同平台的層級名稱不是可直接一一對應的量尺。
 
 ## 使用方式（Usage）
 

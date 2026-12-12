@@ -12,7 +12,7 @@ const rows = ids.map((id) => sourceById.get(id)).filter((source) => source !== u
 			<li id={`source-${source.id}`}>
 				<a href={source.url}>{source.title}</a>
 				<span class="reference-meta">
-					{source.platform} · {source.sourceType} · 查核 {source.checkedAt}
+					{source.platform === 'OpenCode V2' ? 'OpenCode' : source.platform} · {source.sourceType}
 					{source.checkedVersion && <> · {source.checkedVersion}</>}
 				</span>
 			</li>

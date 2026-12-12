@@ -5,7 +5,7 @@ kind: feature
 module: tools-mcp
 updatedAt: '2026-12-12'
 related: [tools-mcp/permissions, skills/agent-skills, scenarios/skills-and-mcp]
-sources: [codex-mcp, codex-cli-commands, claude-mcp, opencode-mcp, mcp-spec, opencode-v1-release, opencode-migrate-v1]
+sources: [codex-mcp, codex-cli-commands, claude-mcp, opencode-mcp, mcp-spec]
 support:
   - platform: codex
     surface: CLI / IDE extension
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-mcp]
     details: 可在使用者或專案範圍連接 MCP；工具須配合 Claude Code permissions 使用。
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: supported
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-mcp]
     details: 支援 local stdio 與 remote Streamable HTTP；remote 預設 OAuth，伺服器也可停用或調整工具權限。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: supported
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release, opencode-migrate-v1]
-    details: OpenCode V1 有 MCP 設定；欄位名稱和 V2 config 不同，照 V1 文件設定。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ Model Context Protocol（MCP）是一種讓 AI 應用與外部資料來源、工
 
 ## 運作機制（Mechanism）
 
-Client 啟動 local server，或連到 remote endpoint，協商能力後取得工具清單。模型只看到當前可用工具及 schema；呼叫結果再回到對話。Codex CLI 和 OpenCode V2 支援 stdio 與 Streamable HTTP；Claude Code 依其 MCP 設定載入 server。協定本身不決定組織授權，具體存取仍由 server 認證與 Harness permissions 控制。
+Client 啟動 local server，或連到 remote endpoint，協商能力後取得工具清單。模型只看到當前可用工具及 schema；呼叫結果再回到對話。Codex CLI 和 OpenCode 支援 stdio 與 Streamable HTTP；Claude Code 依其 MCP 設定載入 server。協定本身不決定組織授權，具體存取仍由 server 認證與 Harness permissions 控制。
 
 ## 使用方式（Usage）
 

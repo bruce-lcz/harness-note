@@ -5,7 +5,7 @@ kind: feature
 module: commands
 updatedAt: '2026-12-12'
 related: [commands/goal, workflow/development-loop, scenarios/large-refactor]
-sources: [codex-cli-commands, codex-app-commands, claude-commands, opencode-agents, opencode-tui, opencode-v1-release]
+sources: [codex-cli-commands, codex-app-commands, claude-commands, opencode-agents, opencode-tui]
 support:
   - platform: codex
     surface: CLI 與桌面 App
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-commands]
     details: /plan 切換為計畫模式，供大型工作先探索及規劃。
   - platform: opencode-v2
-    surface: V2 CLI / TUI
+    surface: CLI / TUI
     status: supported
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-agents, opencode-tui]
     details: 內建 Plan（plan）是唯讀用途的 primary agent；以 /agents 或快捷鍵選取，並非 /plan 命令。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: unconfirmed
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release]
-    alternative: V1 操作需依該版本文件重查，不能沿用 V2 agent 設定。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ Plan 是實作前的分析階段：讀取相關程式碼、找出依賴，提出
 
 ## 運作機制（Mechanism）
 
-Plan 模式通常限制直接修改，讓 Agent 先探索，再以文字回報步驟。OpenCode V2 則有一個名為 `plan` 的 primary agent；文件說明它不編輯一般專案檔案，但仍可依權限執行 shell 命令或寫入 OpenCode plan file。若必須唯讀，仍需收緊 permissions。
+Plan 模式通常限制直接修改，讓 Agent 先探索，再以文字回報步驟。OpenCode 則有一個名為 `plan` 的 primary agent；文件說明它不編輯一般專案檔案，但仍可依權限執行 shell 命令或寫入 OpenCode plan file。若必須唯讀，仍需收緊 permissions。
 
 ## 使用方式（Usage）
 

@@ -5,7 +5,7 @@ kind: feature
 module: context
 updatedAt: '2026-12-12'
 related: [context/context-window, commands/new-session, scenarios/context-budget]
-sources: [codex-cli-commands, claude-commands, claude-context, claude-best-practices, opencode-compaction, opencode-keybinds, opencode-v1-release]
+sources: [codex-cli-commands, claude-commands, claude-context, claude-best-practices, opencode-compaction, opencode-keybinds]
 support:
   - platform: codex
     surface: CLI 與桌面 App
@@ -22,19 +22,12 @@ support:
     sourceIds: [claude-commands, claude-context]
     details: /compact 可帶入摘要焦點；也會在接近視窗上限時自動 compact。
   - platform: opencode-v2
-    surface: V2 CLI / TUI / ACP
+    surface: CLI / TUI / ACP
     status: supported
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-compaction, opencode-keybinds]
     details: 自動 compaction 預設啟用；TUI 有 session.compact 動作，ACP 提供 /compact。
-  - platform: opencode-v1
-    surface: V1 CLI / TUI
-    status: unconfirmed
-    checkedVersion: '1.19.6'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-v1-release]
-    alternative: V1 自動摘要與手動命令需按 V1 文件另行查核。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -50,7 +43,7 @@ Compact 是把較早的對話內容摘要化，減少它在目前 context window
 
 ## 運作機制（Mechanism）
 
-Harness 以摘要取代較早訊息。Claude Code 會在接近 context 上限時自動 compact，也允許 `/compact` 指定保留重點。OpenCode V2 在 context 接近模型上限時摘要目前對話，並預設保留約 15,000 tokens 的近期內容；這是設定值，不應當作所有平台共用的保留量。摘要本身是有損的。
+Harness 以摘要取代較早訊息。Claude Code 會在接近 context 上限時自動 compact，也允許 `/compact` 指定保留重點。OpenCode 在 context 接近模型上限時摘要目前對話，並預設保留約 15,000 tokens 的近期內容；這是設定值，不應當作所有平台共用的保留量。摘要本身是有損的。
 
 ## 使用方式（Usage）
 

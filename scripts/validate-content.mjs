@@ -19,7 +19,7 @@ const featureSections = [
 	'Platform Support',
 	'References',
 ];
-const platforms = ['codex', 'claude-code', 'opencode-v2', 'opencode-v1'];
+const platforms = ['codex', 'claude-code', 'opencode-v2'];
 const errors = [];
 let featureCount = 0;
 let supportRecordCount = 0;
@@ -134,7 +134,7 @@ for (const page of pages.values()) {
 		}
 		if (!['codex', 'claude-code', 'opencode'].includes(data.primaryPlatform)) errors.push(`${label}: missing valid primaryPlatform.`);
 		if (typeof data.primaryVersion !== 'string' || !data.primaryVersion.trim()) errors.push(`${label}: missing primaryVersion.`);
-		if (data.primaryPlatform === 'opencode' && !/\bV[12]\b/i.test(data.primaryVersion ?? '')) errors.push(`${label}: OpenCode scenarios must state V1 or V2 in primaryVersion.`);
+		if (data.primaryPlatform === 'opencode' && !/\b2\.\d+\.\d+\b/.test(data.primaryVersion ?? '')) errors.push(`${label}: OpenCode scenarios must state a V2 version in primaryVersion.`);
 		if (!Array.isArray(data.features) || data.features.length === 0) errors.push(`${label}: add at least one feature link.`);
 		for (const feature of data.features ?? []) {
 			if (!pages.has(feature)) errors.push(`${label}: scenario feature "${feature}" does not exist.`);
