@@ -20,4 +20,5 @@
 - 內容或 schema 修改後執行 `npm run check`；修改來源登錄或需核對連結時執行 `npm run sources:check`。
 - `npm run sources:check` 只產生巡檢報告，不自動改寫文章或支援狀態。收到變更提示後先閱讀官方原文，再更新內容與 `checkedAt`。
 - 更新 `updatedAt` 代表正文已編修；更新 `checkedAt` 代表該平台功能已重新查核。不要用同一日期欄位代替兩者。
+- 每次提交前更新 `package.json` 的 `version`（頁面右上角會自動顯示該版本號），並在 commit message 註明版本號（例如 `feat(v0.1.0): ...` 或 `docs(v0.1.1): ...`）。
 - 不要在未取得專案連線與使用者確認前發布外部網站。

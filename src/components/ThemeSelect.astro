@@ -1,7 +1,10 @@
 ---
+import pkg from '../../package.json';
+
 const { updatedAt } = Astro.locals.starlightRoute.entry.data as { updatedAt?: string };
 ---
 
+<span class="theme-version" aria-label="目前網站版本">v{pkg.version}</span>
 {updatedAt && <span class="theme-updated">最近更新 <time datetime={updatedAt}>{updatedAt}</time></span>}
 <label class="theme-control">
 	<span>顯示</span>
@@ -45,6 +48,7 @@ const { updatedAt } = Astro.locals.starlightRoute.entry.data as { updatedAt?: st
 </script>
 
 <style>
+	.theme-version { color: var(--sl-color-gray-2); font-size: .78rem; font-family: var(--sl-font-mono); white-space: nowrap; border: 1px solid var(--sl-color-hairline); padding: .15rem .45rem; }
 	.theme-updated { color: var(--sl-color-gray-2); font-size: .8rem; white-space: nowrap; }
 	@media (max-width: 49.99rem) { .theme-updated { display: none; } }
 	.theme-control { display: inline-flex; align-items: center; gap: .35rem; color: var(--sl-color-gray-2); font-size: .8rem; }
