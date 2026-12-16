@@ -1,9 +1,14 @@
 ---
 title: Automation
-description: 先讓工作流程穩定，再用適合的平台、權限和執行環境安排重複工作。
+description: 先在一般工作階段驗證流程穩定，再依執行環境、權限與人工檢查點設計排程自動化。
 kind: module
 module: automation
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - 排程只應接手「手動已驗證可重現、輸出可檢查、失敗無不可逆副作用」的穩定流程。
+  - 本機排程與雲端排程的可見資料、開機依賴與工具權限不同，上線前必須分開核對。
+  - 將「何時執行」（Automation）、「怎麼做」（Skill）與「確定性測試」（CI）分層管理，避免混用。
+tags: [排程自動化, 開發流程]
 related: [automation/automation, scenarios/automation-maintenance, skills]
 sources: [codex-scheduled-tasks, claude-scheduled-tasks, claude-routines, opencode-changelog]
 ---
@@ -12,15 +17,22 @@ import SourceList from '@components/SourceList.astro';
 
 ## 核心文章
 
-[Automation：把穩定流程交給排程執行](/automation/automation/)整理 Codex、Claude Code 與 OpenCode 的排程入口和執行環境。
+[Automation：把穩定流程交給排程執行](/automation/automation/)整理 Codex、Claude Code 與 OpenCode 的排程入口、觸發條件與執行環境限制。
 
-## 排程前先手動測試
+## 自動化上線前的四項分工
 
-對 prompt、工具和輸出格式先做一般 session 試跑。排程應只自動啟動已經能重複、且結果可檢查的流程。使用 [Skill](/skills/agent-skills/)維護執行方法，使用 [Permissions](/tools-mcp/permissions/)限制副作用。
+排程無法讓模糊的需求變可靠。建立無人看管的自動任務前，先確認每一層各自使用對的機制：
 
-## 情境教學
+| 層級 | 負責工具 | 設計重點 |
+| --- | --- | --- |
+| 觸發與排程 | Automation / Scheduled | 明確定義執行時間或事件，並指定本機或雲端執行環境 |
+| 步驟與輸出規範 | [Agent Skills](/skills/agent-skills/) | 先在一般 session 手動試跑並固定 prompt，再封裝為單一來源 |
+| 安全邊界 | [Permissions](/tools-mcp/permissions/) | 首版限制為唯讀與最小網路，外部寫入或發布設人工核准 |
+| 確定性建置測試 | CI / 腳本 | 固定測試、lint 與編譯應留在確定性腳本，不靠代理臨場發揮 |
 
-[Automation 與持續維運](/scenarios/automation-maintenance/)以 Codex App 示範從手動試跑到排程驗收，也說明另外兩平台的差異。
+## 上線檢核與實作案例
+
+排程啟動初期應保留執行紀錄與結束碼，逐次抽查輸出是否包含真實來源連結與時間戳記，確認無異常寫入或重複回報後再維持常態執行。完整設定步驟見 [Automation 與持續維運](/scenarios/automation-maintenance/)。
 
 ## 官方參考
 

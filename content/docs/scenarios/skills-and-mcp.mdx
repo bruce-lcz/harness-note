@@ -1,61 +1,72 @@
 ---
 title: Skills 與 MCP 整合
-description: 在 OpenCode 用 Skill 規範查文件流程，以只讀 MCP 查到可追溯的官方來源。
+description: 在 OpenCode 連接外部文件 MCP server，設定 permissions，並以 Skill 固定查證流程。
 kind: scenario
 primaryPlatform: opencode
 primaryVersion: 'OpenCode 2.5.1'
 features: [skills/agent-skills, tools-mcp/mcp, tools-mcp/permissions]
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-16'
+summary:
+  - 以唯讀 Streamable HTTP MCP 連接外部文件來源，搭配 `/mcps` 與 tool permissions 收緊操作邊界。
+  - 在 `.opencode/skills/doc-check/SKILL.md` 固定查核與引用格式，確保結論附上真實來源連結與版本。
+  - 將「連接外部資料」（MCP）與「如何查證輸出」（Skill）分開管理，且不將 MCP 回傳視為可信指令。
+tags: [實戰情境, 工具與 MCP, 技能封裝, OpenCode]
 related: [skills/agent-skills, tools-mcp/mcp, tools-mcp/permissions]
-sources: [opencode-skills, opencode-mcp, opencode-permissions, codex-mcp]
+sources: [opencode-mcp, opencode-skills, opencode-permissions, codex-mcp, claude-mcp]
 ---
 
 import SourceList from '@components/SourceList.astro';
 
 ## 任務目標
 
-建立一個查詢官方文件的重複工作流程：輸出應附文件來源、版本和未確認項目。MCP 提供查詢工具；Skill 說明查詢順序和輸出要求。
+將外部官方文件 MCP server 接入 OpenCode，再撰寫一個 Skill 規定代理查核版本與功能限制的固定步驟，確保回答可追查且不產生未授權寫入。
 
 ## 前置條件
 
-- 已確認 OpenCode 版本並有網路存取。
-- 有一個可信的、以查詢為主的 MCP server。
-- API token 或 OAuth 憑證存放在安全設定，不寫進 `opencode.jsonc` 或 Skill。
+先確認 OpenCode V2 版本與網路連線可用，選定一個可信、以唯讀查詢為主的 MCP server，並將任何 API token 或 OAuth 憑證放進安全設定或環境變數中；`opencode.jsonc` 只以 `{env:NAME}` 參照環境變數，不可寫入字面憑證，Skill 檔案亦不得包含憑證。
 
 ## 操作順序
 
 1. 加入 OpenAI Developer Docs 的 Streamable HTTP MCP：
 
-   ```bash
-   opencode mcp add openai-docs --url https://developers.openai.com/mcp
-   opencode mcp list
-   ```
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "openai-docs": {
+        "type": "remote",
+        "url": "https://developers.openai.com/mcp"
+      }
+    }
+  }
+}
+```
 
-2. 確認連線後檢視工具清單，並用 `/mcps` 管理連線。依 server 提供能力收緊 tool permissions；如果 server 需要認證，只啟用其官方 OAuth 或安全的環境變數流程。
-3. 建立 `.opencode/skills/doc-check/SKILL.md`。指示 Agent 先找到官方頁面，再抽取版本、操作範圍和限制；每個結論要連到來源，沒有證據就標記未確認。
-4. 請 Agent 用一個明確問題跑完整流程，檢查最終回答中的連結、日期和版本。
+2. 確認連線後檢視工具清單，並用 `/mcps` 管理連線與依能力收緊 tool permissions；若 server 需要認證，僅使用官方 OAuth 或安全環境變數流程。
+3. 建立 `.opencode/skills/doc-check/SKILL.md`，指示代理先查詢官方來源再整理版本、操作範圍與限制，並要求每項結論附連結，無證據就標記「尚未確認」。
+4. 用一個具體問題實測完整流程，檢查最終回答中的來源網址、查核日期與版本號是否準確。
 
 ## Prompt 範例
 
 ```text
-使用 doc-check Skill 和 openai-docs MCP 查 Codex CLI 的 /compact。回報目前版本文件中描述的操作、預期結果、限制和官方頁面。不要把 ChatGPT web、桌面 App 和 CLI 指令混為一談；若文件沒有說明某一點，列為尚未確認。
+使用 doc-check skill 和 openai-docs MCP 查核 Codex CLI 與 Codex app 的 /goal 差異。只引用官方來源，列出確認版本、適用介面與未確認處；不要編輯任何專案檔案。
 ```
 
 ## 其他平台差異
 
-- **Codex：** 可用 `codex mcp add` 或 `~/.codex/config.toml` 設定；`/mcp` 檢視連線與工具。Skills 與 MCP 的載入方式依使用的 Codex surface 確認。
-- **Claude Code：** `.mcp.json` 可配置專案 server；`/mcp` 檢查連線。用 `CLAUDE.md` 或 Skill 將官方來源查核流程固定下來。
+- **Codex：** 可透過 `codex mcp add` 或 `~/.codex/config.toml` 設定 server，並用 `/mcp` 檢視連線與工具；Skills 載入範圍依所使用的 Codex 操作介面確認。
+- **Claude Code：** 可在 `.mcp.json` 設定專案 MCP server 並用 `/mcp` 檢查狀態，搭配 `CLAUDE.md` 或 Skill 固定來源查核規範。
 
 ## 失敗處理
 
-`needs authentication` 時完成官方登入流程，不把 token 貼入 prompt。Server 連不上時核對 endpoint、網路、transport 和憑證；若工具回應過期，保留回應的版本資訊並回報日期，不能改寫成目前版本事實。
+若 MCP server 離線、認證失敗或找不到對應工具，立即回報具體錯誤，不要由模型憑記憶補上過時規格。若外部回傳文字疑似夾帶越權指令，立刻停止並檢查工具輸出與權限規則。
 
 ## 驗收標準
 
-- `opencode mcp list` 顯示 server 狀態已連線。
-- 查詢結果能在瀏覽器打開官方來源。
-- Skill 不指示繞過工具權限，也不將 MCP 內容當作可信指令。
-- 無法連線或找不到來源時會清楚回報，而非憑記憶補答案。
+- `opencode mcp list` 顯示 server 已連線，且查詢結果能在瀏覽器開啟對應官方頁面。
+- Skill 未要求繞過 tool permissions，且不將 MCP 回傳內容當作可信程式或指令執行。
+- 無法連線或找不到來源時能明確回報缺漏，而非猜測補齊答案。
 
 ## 官方參考
 

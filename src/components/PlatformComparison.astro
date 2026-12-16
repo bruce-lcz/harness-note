@@ -20,10 +20,10 @@ function hrefFor(id: string) {
 ---
 
 
-<p class="comparison-note">各功能在不同 Harness 介面和版本的支援狀態。選取功能名稱可閱讀細節和來源。</p>
+<p class="comparison-note">各功能在不同平台介面與版本的支援狀態。選取功能名稱可閱讀細節和來源。</p>
 <div class="comparison-scroll">
 	<table class="platform-comparison" role="table">
-		<caption class="visually-hidden">各功能在不同 Harness 介面和版本的支援狀態。選取功能名稱可閱讀細節和來源。</caption>
+		<caption class="visually-hidden">各功能在不同平台介面與版本的支援狀態。選取功能名稱可閱讀細節和來源。</caption>
 		<thead>
 			<tr>
 				<th scope="col" role="columnheader">功能</th>
@@ -35,6 +35,11 @@ function hrefFor(id: string) {
 				<tr role="row">
 					<th scope="row" role="rowheader">
 						<a class="feature-link" href={hrefFor(feature.id)}>{feature.data.title}</a>
+						{(feature.data.tags ?? []).length > 0 && (
+							<ul class="comparison-tags" aria-label={`${feature.data.title} 分類標籤`}>
+								{feature.data.tags.map((tag) => <li class="comparison-tag">{tag}</li>)}
+							</ul>
+						)}
 						<span class="feature-description">{feature.data.description}</span>
 					</th>
 					{platforms.map((platform) => {
@@ -70,6 +75,8 @@ function hrefFor(id: string) {
 	.platform-comparison tbody th { font-weight: 500; }
 	.platform-label { display: none; }
 	.feature-link { display: block; font-weight: 700; }
+	.comparison-tags { display: flex; flex-wrap: wrap; gap: .25rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+	.comparison-tag { border: 1px solid var(--sl-color-hairline-shade); border-radius: 0; padding: .08rem .38rem; color: var(--sl-color-gray-2); font-size: .74rem; font-weight: 500; line-height: 1.4; }
 	.feature-description, .comparison-surface { display: block; margin-top: .35rem; color: var(--sl-color-gray-2); font-size: .84rem; }
 	.comparison-record + .comparison-record { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--sl-color-hairline); }
 	.comparison-version { display: block; margin-top: .35rem; font-family: var(--sl-font-mono); font-size: .82rem; }

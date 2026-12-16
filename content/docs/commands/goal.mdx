@@ -1,14 +1,19 @@
 ---
 title: Goal：讓跨回合工作有明確終點
-description: 比較 Codex 與 Claude Code 的 Goal；說明目標、停止條件和 OpenCode 的支援狀態。
+description: 比較 Codex、Claude Code 與 OpenCode 的 Goal 操作介面、停止條件與生命週期管理。
 kind: feature
 module: commands
-updatedAt: '2026-12-13'
+updatedAt: '2026-12-16'
+summary:
+  - Goal 附屬於目前工作階段，用來固定「做到什麼狀態算完成」與「何時必須停下回報」。
+  - Codex、Claude Code 與 OpenCode V2 均支援 `/goal`；OpenCode 由內建 goal plugin 提供 `/goal <objective>` 與 pause/resume/clear，並自動續行檢查。
+  - Goal 不能取代實作步驟、權限核准或測試驗證，長規格仍應寫入版本控管文件。
+tags: [指令與模式, 工作階段]
 related:
   - commands/plan
   - commands/resume
   - scenarios/long-running-work
-sources: [codex-goals, codex-cli-commands, codex-app-commands, claude-commands, claude-changelog, opencode-agents, opencode-changelog]
+sources: [codex-goals, codex-cli-commands, codex-app-commands, claude-commands, claude-changelog, opencode-goal-plugin, opencode-changelog]
 support:
   - platform: codex
     surface: CLI 與桌面 App
@@ -16,7 +21,7 @@ support:
     checkedVersion: 'CLI 0.177.3；Goals 指南標示 CLI 0.128.0 起'
     checkedAt: '2026-12-12'
     sourceIds: [codex-goals, codex-cli-commands]
-    details: '/goal 可設定、檢視、編輯、暫停、恢復或清除當前聊天的目標。'
+    details: '/goal 可設定、檢視、編輯、暫停、恢復或清除目前對話的目標。'
   - platform: claude-code
     surface: CLI
     status: supported
@@ -25,12 +30,12 @@ support:
     sourceIds: [claude-commands, claude-changelog]
     details: '/goal 設定持續條件；Claude Code 會跨回合工作，直到條件達成或目標被清除。'
   - platform: opencode-v2
-    surface: CLI / TUI
-    status: unconfirmed
+    surface: TUI / Desktop
+    status: supported
     checkedVersion: '2.5.1'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-agents, opencode-changelog]
-    alternative: 使用一般提示、session 和排程功能定義工作流程；目前官方文件未確認內建 Goal 生命週期。
+    checkedAt: '2026-12-16'
+    sourceIds: [opencode-goal-plugin, opencode-changelog]
+    details: 內建 opencode.goal plugin 註冊 /goal；/goal <objective> 設定目標（上限 4,000 字元），/goal pause、resume、clear 管理生命週期，不帶參數檢視目前目標。Plugin 以 judge 判定 done/continue/blocked/paused/wait 自動續行（最多 50 rounds，resume 重新計算）；ACP 用戶端可透過 opencode/goal metadata 接收目標狀態變更。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -38,37 +43,35 @@ import SourceList from '@components/SourceList.astro';
 
 ## 定義（Definition）
 
-Goal 是一個跨回合保留的工作目標，讓 Harness 知道任務要到什麼狀態才算完成。它描述終點，不能代替任務步驟、驗收命令或權限設定。
+Goal 是一個跨回合保留的工作目標，讓執行層知道任務要到什麼狀態才算完成。它只定義終點與停止條件，不能代替任務步驟、驗收命令或權限設定。
 
 ## 目的（Purpose）
 
-大型工作容易在每次對話後失焦。把成功條件、停止條件和受阻回報方式寫進 Goal，能讓多回合工作保持同一個方向，也方便使用者隨時檢查或修正目標。
+大型工作容易在多輪修正後偏離原意。把成功條件、停止條件和受阻回報方式寫進 Goal，能讓多回合工作維持同一個方向，也方便使用者隨時檢視或調整目標。
 
 ## 運作機制（Mechanism）
 
-Codex 把 Goal 附在目前聊天上；`/goal` 可顯示目前目標，`/goal edit`、`pause`、`resume`、`clear` 管理它的生命週期。Claude Code 的 `/goal` 以條件描述持續工作，達成後或因其他原因清除時停止。兩者都不會因此自動保證程式正確，也不會取代權限核准。
+Codex 把 Goal 附在目前對話（chat）上；`/goal` 可顯示目前目標，`/goal edit`、`pause`、`resume`、`clear` 管理它的生命週期。Claude Code 的 `/goal` 以條件描述持續工作，達成後或被清除時停止。OpenCode 由內建 `opencode.goal` plugin 提供 `/goal <objective>`、`pause`、`resume`、`clear`，並以 judge 逐輪判定是否完成或需要繼續（最多 50 rounds），目標是 per-session 儲存（子 session 與 fork 不繼承），server 重啟後進行中的目標會回到 paused。三者都不會因此自動保證程式正確，也不會略過權限核准。
 
-## 使用方式（Usage）
+## 操作方式（How to Use）
 
-先把任務整理成「交付物 + 驗收 + 停止條件」，再設定 Goal：
+先將任務整理成「交付物 + 驗收 + 停止條件」，再設定 Goal：
 
 ```text
 /goal 完成設定頁的 email 驗證流程。新增與修改的測試全部通過；若需要更改 API 契約或測試無法執行，先停下並回報原因。
 ```
 
-Codex CLI 目標最多 4,000 字元。長規格放在專案文件，Goal 只留一句可持續檢查的完成條件。
+Codex CLI 與 OpenCode 的目標上限均為 4,000 字元，Claude Code 的條件亦應保持簡明。長規格應放在專案文件，Goal 只留簡明且可持續檢查的完成條件。
 
 ## 適用時機（When to Use）
 
-- 工作會跨多個回合或需要等待外部條件。
-- 需要明確定義成功、受阻和停止的狀態。
-- 需要在中途暫停後，確認接續工作仍沿著原目標進行。
+- **跨回合或長任務：** 工作需多輪迭代或等待外部檢查，容易在中途偏離目標。
+- **需明確停止邊界：** 必須事先固定成功條件、受阻門檻與中途暫停後的續行方向。
 
 ## 不適合時機（When Not to Use）
 
-- 一次短問題或單一檔案的小改動；直接說清楚請求和驗收即可。
-- 任務本身尚未拆解，或需求仍在討論中；先用 [Plan](/commands/plan/) 整理範圍。
-- 需要週期性執行；改用 [Automation](/automation/) 並把每次執行的上下文講清楚。
+- **單次小型任務：** 短問答或單一檔案小改動，直接寫明請求與驗收即可。
+- **需求未拆解或週期任務：** 範圍尚未定案先用 [Plan](/commands/plan/)；定期重複執行則改用 [Automation](/automation/)。
 
 ## 案例（Examples）
 
@@ -76,7 +79,7 @@ Codex CLI 目標最多 4,000 字元。長規格放在專案文件，Goal 只留�
 /goal 移除 legacy billing adapter。完成後沒有 production 程式碼再引用舊介面，billing 套件測試和全專案型別檢查通過；若遷移需要資料庫變更，先停下並列出風險。
 ```
 
-驗收時查看 Git diff、搜尋舊符號、執行指定測試；不要只依賴 Agent 宣告「Goal 已完成」。
+驗收時實際查看 `git diff`、搜尋舊符號並執行指定測試；不要只依賴代理宣告「Goal 已完成」。
 
 ## 比較（Comparison）
 
@@ -89,7 +92,7 @@ Codex CLI 目標最多 4,000 字元。長規格放在專案文件，Goal 只留�
 
 ## 限制與風險（Limitations）
 
-Goal 是對話層級的指引，不能確保所有回合都保留每項細節。若驗收標準只在 Goal 中一筆帶過，長工作仍可能略過它。把精確命令和規格寫進版本控制文件，並在每次交付時保存測試輸出與變更摘要。
+Goal 是對話層級的指引，無法保證長對話每一輪都保留所有細節；若驗收標準只在 Goal 中一筆帶過，仍可能被遺漏。精確命令與規格應寫入版本控管文件，並在每次交付時保存真實測試輸出與變更摘要。
 
 ## 平台支援（Platform Support）
 

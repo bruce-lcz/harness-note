@@ -10,7 +10,7 @@ const featureSections = [
 	'Definition',
 	'Purpose',
 	'Mechanism',
-	'Usage',
+	'How to Use',
 	'When to Use',
 	'When Not to Use',
 	'Examples',
@@ -90,6 +90,14 @@ for (const page of pages.values()) {
 		if (typeof data[field] !== 'string' || !data[field].trim()) errors.push(`${label}: missing ${field}.`);
 	}
 	if (!isIsoDate(data.updatedAt)) errors.push(`${label}: updatedAt must use YYYY-MM-DD.`);
+	if (!Array.isArray(data.summary) || data.summary.length < 2 || data.summary.length > 3 || data.summary.some((item) => typeof item !== 'string' || !item.trim())) {
+		errors.push(`${label}: summary must contain 2 to 3 non-empty strings.`);
+	}
+	if (!Array.isArray(data.tags) || data.tags.length < 1 || data.tags.length > 4 || data.tags.some((item) => typeof item !== 'string' || !item.trim())) {
+		errors.push(`${label}: tags must contain 1 to 4 non-empty strings.`);
+	} else if (new Set(data.tags).size !== data.tags.length) {
+		errors.push(`${label}: tags must not contain duplicates.`);
+	}
 	for (const sourceId of data.sources ?? []) {
 		if (!sourceIds.has(sourceId)) errors.push(`${label}: unknown source ID "${sourceId}".`);
 	}

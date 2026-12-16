@@ -75,7 +75,7 @@ Harness Note 把每項功能呈現為可追溯的紀錄：平台、版本、支�
 
 ## Typography
 
-**Display / Body / Label-Mono Fonts:** Noto Sans TC, PingFang TC, Microsoft JhengHei, system-ui, sans-serif；識別碼與程式碼使用 Cascadia Code, SFMono-Regular, Consolas, Liberation Mono, monospace。字型採本機字體堆疊，依裝置可用字體回退。
+**Display / Body / Label-Mono Fonts:** Noto Sans TC, PingFang TC, Microsoft JhengHei, system-ui, sans-serif；識別碼與程式碼使用 Cascadia Code, SFMono-Regular, Consolas, Liberation Mono, monospace。字型採本機字體堆疊，依裝置可用字體遞補。
 
 ### Hierarchy
 - **Display** (clamp(1.875rem, 3vw, 2.375rem)，1.3 行高)：文章標題。
@@ -103,7 +103,7 @@ Harness Note 把每項功能呈現為可追溯的紀錄：平台、版本、支�
 
 - **Masthead and Theme Control.** Starlight masthead 使用 4.25rem 高度。主題控制以可見「顯示」文字和具 `aria-label` 的原生選單呈現，可選淺色、深色或跟隨系統；選單最小高度 2.5rem、1px 邊線和 `.35rem .55rem` 內距。
 - **Knowledge Navigation.** 左側導覽寬 17rem；目前頁面以淡藍底 `#E7ECEA`、深證據藍和粗體標示。導覽列最小高度 2.5rem，觸控裝置為 2.75rem；分類與文章使用不同字級和字重。Starlight 在 50rem 以下改用原生選單控制。
-- **Record Heading and Mobile TOC.** 文章開頭將種類與內容識別碼放在等寬小標籤列，接續標題、摘要、平台／版本範圍和更新／查核日期。範圍區以淡藍底承載。72rem 以下由 Starlight 原生 `details`／`summary` disclosure 提供行動目錄，`nav` 以 `aria-labelledby` 關聯其摘要標籤。
+- **Record Heading and Mobile TOC.** 文章開頭以方正分類標籤列（`record-tags`）呈現種類與主題 Tag，接續等寬紀錄識別碼、標題、說明文字與「重點摘要」（`record-summary`：紙色底、1px 細邊線與 3px 證據藍左側重線），再列出平台／版本範圍（淡藍底承載）與更新日期。72rem 以下由 Starlight 原生 `details`／`summary` disclosure 提供行動目錄，`nav` 以 `aria-labelledby` 關聯其摘要標籤。
 - **Context Sidebar.** 右欄使用具 `aria-label` 的側欄，列出頁面目錄、支援範圍和來源證據；各區塊以 `aria-labelledby` 關聯標題。桌面版在文章旁，640–1151px 排在文章後方，低於 640px 隱藏。
 - **Support Records.** 每筆紀錄由平台、可見狀態文字、介面、版本、查核日期、說明和來源連結組成。狀態標籤是 1px 描邊文字；支援、未支援、尚未確認分別使用證據藍、rust、琥珀色。
 - **Platform Comparison.** 比較表保留 caption 和欄／列標頭；依容器寬度調整欄位排列，讓平台、版本和狀態不需水平捲動即可閱讀。

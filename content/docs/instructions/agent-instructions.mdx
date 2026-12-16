@@ -1,39 +1,44 @@
 ---
 title: Agent Instructions：讓專案規則在對的範圍載入
-description: 比較 AGENTS.md、CLAUDE.md 和 OpenCode instructions 的發現方式與維護原則。
+description: 比較 AGENTS.md、CLAUDE.md 與 OpenCode instructions 的載入機制、階層範圍與維護原則。
 kind: concept
 module: instructions
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-16'
+summary:
+  - 不存在三平台通用的單一指令檔名；Codex 與 OpenCode 以 AGENTS.md 為主要入口（OpenCode 在沒有 AGENTS.md 的目錄會 fallback 讀取 CLAUDE.md），Claude Code 主要使用 CLAUDE.md。
+  - 規則檔與對話中自動產生的 Auto Memory 性質不同，團隊共用規範必須進版本控制。
+  - 每次規則調整應與程式碼一併 review，並以新 session 測試代理是否真的讀到正確命令。
+tags: [規則與知識, Context 管理]
 related: [instructions, skills/agent-skills, scenarios/knowledge-base]
-sources: [codex-agent-instructions, codex-best-practices, claude-best-practices, opencode-agents]
+sources: [codex-agent-instructions, codex-best-practices, claude-best-practices, opencode-instructions]
 ---
 
 import SourceList from '@components/SourceList.astro';
 
 ## 定義
 
-Agent instructions 是在多個工作中重複套用的專案背景和工程規則。檔名、目錄搜尋和規則合併順序依 Harness 而異，不存在三平台通用的單一檔名。
+Agent instructions 是在多個開發工作之間重複載入的專案背景與工程規則。檔名、目錄往上搜尋的方式以及多層規則的合併順序依平台而異，不能只靠單一慣例假設所有工具都會讀取同一檔案。
 
-## 各平台常見形式
+## 各平台常見形式與邊界
 
-| 平台 | 常見入口 | 維護提醒 |
+| 平台 | 常見入口 | 範圍與維護提醒 |
 | --- | --- | --- |
-| Codex | `AGENTS.md`，可放 repo root 或較深目錄 | Codex CLI 會按目錄載入並合併適用指令；長內容放在連結文件 |
-| Claude Code | `CLAUDE.md`，也支援相關設定與 memory | 確認 user、project 和 subdirectory 範圍；對話中的自動 memory 不等於團隊規則 |
-| OpenCode | `AGENTS.md` 與 OpenCode config instructions | 依文件確認設定、目錄及合併來源 |
+| Codex | `AGENTS.md`（可放 repo root 或子目錄） | Codex CLI 會依工作目錄向上載入並合併適用指令；細節文件採連結引用，避免主檔過長 |
+| Claude Code | `CLAUDE.md` 與相關專案／使用者設定 | 需區分 user、project 與 subdirectory 範圍；系統自動寫入的 Auto Memory 不等於團隊版控規則 |
+| OpenCode | `AGENTS.md` 與 OpenCode config 中的 instructions | 先載入全域 `~/.config/opencode/AGENTS.md`，再合併目前目錄至專案邊界的各層 `AGENTS.md`；目錄無 `AGENTS.md` 時 fallback 讀 `CLAUDE.md`（全域無 `AGENTS.md` 時讀 `~/.claude/CLAUDE.md`，可用 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` 跳過所有 `CLAUDE.md`）。巢狀規則在探索該範圍時才載入，編輯已載入的巢狀規則不會自動更新，需新 session；設定檔 `instructions` 可再附加檔案、glob 或 URL |
 
-## 組織內容的順序
+## 組織內容的建議順序
 
-1. **專案事實：** 使用的 runtime、package manager、目錄用途。
-2. **安全限制：** secrets、生成檔、部署或外部服務規則。
-3. **工作指引：** 測試、lint、format 與必要的本機服務。
-4. **範圍化規則：** 只適用於特定 package 或目錄的要求。
+1. **專案事實：** 使用的 runtime、package manager、主要目錄用途。
+2. **安全限制：** 憑證處理、自動產生的檔案、部署或外部服務禁止操作。
+3. **驗證指引：** 測試、lint、typecheck 與本機檢查的實際命令。
+4. **特定範圍規則：** 只適用於特定套件或子目錄的補充要求。
 
-不要假設 Agent 每次都能看到整個知識庫。把重要連結寫出來，且確認它有權讀取。
+不要假設代理每次都能一次看見整個知識庫；把必須遵守的深層文件路徑寫出來，並確認操作權限允許讀取。
 
 ## 更新與驗收
 
-規則變更要跟程式碼一起 review。開新 session 以問答方式測試：「要加 API 欄位時需更新哪些文件？如何跑相關測試？」若答案引用錯誤路徑或舊命令，就縮短、修正或重新分層。
+規則檔變更應與程式碼改動一起進行 code review。更新後可開啟一個新 session 測試問答，例如「修改某套件後應執行哪些檢查？依據哪份檔案？」。若回答引用了舊命令或找不到路徑，應縮短內容、修正連結或調整檔案分層。
 
 ## 官方參考
 

@@ -1,9 +1,14 @@
 ---
 title: Thinking：依任務選擇推理投入
-description: 區分模型、推理投入和 Harness 的工作模式，避免把 high effort 當成正確性保證。
+description: 區分模型、推理投入和平台工作模式，避免把 high effort 當成正確性保證。
 kind: feature
 module: context
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - Thinking 指模型單次回應的推理資源投入（reasoning effort / variant），不同於 Plan 模式也不會擴大 Context Window。
+  - Codex（`/model` 或設定）、Claude Code（`/effort`、`/model`）與 OpenCode（model variant）皆提供可調設定，但層級名稱無法跨模型直接對等換算。
+  - 高推理投入會增加延遲與 token 消耗量，仍必須配合確定性測試與外部證據驗收。
+tags: [Context 管理, 核心架構]
 related: [context/context-window, commands/plan, scenarios/context-budget]
 sources: [codex-cli-commands, claude-commands, claude-changelog, opencode-models]
 support:
@@ -35,49 +40,47 @@ import SourceList from '@components/SourceList.astro';
 
 ## 定義（Definition）
 
-Thinking 在此指模型的推理投入或 effort 設定。它通常調整模型在單次回應中可用的推理資源，不是 Harness 的 Plan mode，也不是讓模型永久記住更多專案資訊。
+Thinking 在此指模型的推理投入或 effort 設定。它調整的是模型在單次回應中可動用的推理運算資源，並不是平台切換的 Plan mode，也不會讓模型永久記住更多專案資訊。
 
 ## 目的（Purpose）
 
-讓工作所需的推理投入和成本、延遲相匹配。簡單文字改動未必需要最高 effort；跨模組設計、複雜除錯或安全性分析可能需要較多推理，但仍須用程式、測試或外部資料核對結果。
+讓任務的推理投入與成本、回應延遲相匹配。單純的文字調整未必需要最高 effort；跨模組架構設計、併發除錯或安全影響評估則適合提高推理資源，但結果仍須由程式、測試或外部資料驗證。
 
 ## 運作機制（Mechanism）
 
-Codex 可在 `/model` 或設定中調整 reasoning effort；Claude Code 以模型選擇和 effort 操作調整可用推理深度；OpenCode 使用 model variant，像 `#high`，並由目前模型的 catalog 決定有效選項。不同平台的層級名稱不是可直接一一對應的量尺。
+Codex 可在 `/model` 或設定中調整 reasoning effort；Claude Code 透過 `/effort` 與 `/model` 控制可用推理深度；OpenCode 則以 model variant（如 `#high`）指定，實際選項取決於所選模型的 catalog。不同平台的層級名稱不是可直接一一換算的量尺。
 
-## 使用方式（Usage）
+## 操作方式（How to Use）
 
-依任務設置預算，並把成功條件寫在 prompt：
+依任務複雜度選擇對應 effort，並在 prompt 中固定驗收與證據要求：
 
 ```text
-分析 refresh token 併發失效的根因。先找出重現時序，再比較最小修正與回歸風險。列出證據及尚未驗證處；不要因推理投入較高就跳過測試。
+分析 refresh token 併發失效的根本原因。先找出重現時序，再比較最小修正與回歸風險。列出證據及尚未驗證處；不要因推理投入較高就跳過測試。
 ```
 
-如果模型或 provider 不支援指定層級，回到可用選項，不要假定設定已套用。
+若目前模型或 provider 不支援指定層級，應改用實際支援的選項，不要假定設定已經套用。
 
 ## 適用時機（When to Use）
 
-- 需要推理多個互相影響的狀態或 API 契約。
-- 除錯需要比較數個假設並逐一找證據。
-- 任務結果的錯誤成本高，且完成後仍會執行獨立驗證。
+- **高複雜度推理或除錯：** 需同時權衡多個相依狀態、API 契約或多個候選假設。
+- **高錯誤代價任務：** 修改影響安全、資料一致性或不可逆遷移，且完成後會執行獨立驗證。
 
 ## 不適合時機（When Not to Use）
 
-- 把提高 effort 當成補充缺失需求、測試或工具的方式。
-- 工作只是機械性、局部修改，而且可直接由 deterministic tool 處理。
-- 依據 effort 名稱推定不同模型之間有相同成本或能力。
+- **試圖補償缺漏的 Context：** 提高 effort 無法替代缺失的需求規格、測試或工具結果。
+- **機械性局部修改：** 可直接由確定性腳本或標準編輯完成的簡單調整，不需承擔高延遲與高 token 消耗量。
 
 ## 案例（Examples）
 
-對「新增一欄 help text」使用預設 effort 並跑格式檢查；對「拆分支付狀態機」先用較高 effort 分析狀態和回滾路徑，再以測試驗證每一條狀態轉移。記錄所選模型與 effort，讓結果可重現。
+調整一欄說明文案時維持預設 effort 並執行格式檢查；拆分付款狀態機前先調高 effort 分析狀態轉移與還原路徑，再以單元測試逐條驗證，同時記錄所用模型與設定以便重現。
 
 ## 比較（Comparison）
 
-推理 effort 調整單回合的推理資源；Plan mode 控制先分析還是修改；Context 管理決定哪些資訊放進模型視窗；模型選擇則決定不同模型的能力和限制。
+推理 effort 調整單回合的推理深度；Plan mode 控制「先分析再動手」的工作順序；Context 管理決定哪些資訊放進視窗；模型選擇則決定基礎能力與容量上限。
 
 ## 限制與風險（Limitations）
 
-高 effort 可能增加成本和等待時間，且不會消除錯誤。可用 effort 會隨模型、服務方案和版本更新。記錄型號及設定，不要在跨平台表格中把 high、max 等詞視為同一規格。
+提高 effort 會增加等待時間與 token 消耗量，但不能保證消除幻覺或邏輯錯誤。可用層級會隨模型、訂閱方案與版本更動，跨平台比較時不應把 `high`、`max` 等名稱視為等同規格。
 
 ## 平台支援（Platform Support）
 

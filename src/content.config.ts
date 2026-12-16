@@ -37,6 +37,8 @@ const docsContentSchema = docsSchema({
 		'scenarios',
 	]).optional(),
 	updatedAt: isoDate,
+	summary: z.array(z.string().min(1)).min(2).max(3),
+	tags: z.array(z.string().min(1)).min(1).max(4),
 	related: z.array(z.string()).default([]),
 	sources: z.array(z.string()).default([]),
 	draft: z.boolean().default(false),

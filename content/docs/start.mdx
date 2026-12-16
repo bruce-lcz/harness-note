@@ -1,30 +1,36 @@
 ---
 title: 開始使用 Harness Note
-description: 從 Agent Harness 基礎概念到第一個可驗收任務的閱讀路徑。
+description: 從基礎概念、平台差異到第一個可驗收開發任務的閱讀路徑。
 kind: guide
-updatedAt: '2026-12-13'
+updatedAt: '2026-12-15'
+summary:
+  - 依序建立執行層觀念、開發迴圈、平台語意與實戰情境，避免把同名指令當成相同行為。
+  - 可依需求分流：先懂原理、速查單一功能支援狀態，或直接照情境範本執行。
+  - 動手前先記錄平台、版本、操作介面、完成條件與驗收命令，讓結果可重查。
+tags: [核心架構, 開發流程]
 related: [fundamentals, workflow, compare]
 sources: [codex-best-practices, claude-best-practices, opencode-tui]
 ---
 
 import SourceList from '@components/SourceList.astro';
 
-## 建議閱讀順序
+## 依目標選擇閱讀起點
 
-1. 先讀 [Harness Fundamentals](/fundamentals/)，了解模型、上下文、工具和執行環境如何組合。
-2. 讀[開發工作流程](/workflow/)，掌握從需求到驗收的共同流程。
-3. 依你使用的平台查看 [Codex](/platforms/codex/)、[Claude Code](/platforms/claude-code/) 或 [OpenCode](/platforms/opencode/) 專頁。
-4. 選擇一篇[情境教學](/scenarios/)，跟著 prompt 和驗收方式跑一次。
+- **初次系統學習：** 先讀 [運作基礎](/fundamentals/) 與 [Development Workflow](/workflow/)，掌握模型、Context、工具與驗收迴圈的關係，再挑一篇 [情境教學](/scenarios/) 實作。
+- **比較三個平台差異：** 直接查看 [Platform Comparison](/compare/)，再依常用工具閱讀 [Codex](/platforms/codex/)、[Claude Code](/platforms/claude-code/) 或 [OpenCode](/platforms/opencode/) 專頁。
+- **解決特定工作問題：** 在搜尋框輸入指令名稱、檔名（如 `AGENTS.md`）或主題關鍵字；每篇功能紀錄都附平台、操作介面、版本與來源。
 
-## 查指令或功能
+## 查指令或功能時的原則
 
-搜尋 command name、檔案名稱或繁中關鍵字。每篇功能文章都附平台、介面、版本和來源。若文件未能確認某項功能，會標「尚未確認」，不以相似名稱代替證據。
+若文件未能確認某項功能，本站會標示「尚未確認」，不以相似名稱代替證據。閱讀時請先核對該頁的「平台／版本範圍」，確認指令屬於 CLI、TUI、IDE 擴充套件、桌面 App 或雲端介面。
 
-## 自己實作前先記錄
+## 動手實作前的任務紀錄模板
+
+開始讓代理執行改動前，先確認以下六項資訊，避免遺漏背景資訊或範圍漂移：
 
 ```text
 平台與版本：
-執行介面：CLI / IDE / App / cloud
+操作介面：CLI / TUI / IDE / 桌面 App / Web
 任務目標：
 完成條件：
 權限或外部依賴：

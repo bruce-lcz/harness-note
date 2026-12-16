@@ -1,9 +1,14 @@
 ---
 title: Permissions：界定 Agent 可以做什麼
-description: 比較 Codex sandbox、Claude Code permission modes 和 OpenCode 權限規則。
+description: 比較 Codex sandbox、Claude Code permission modes 與 OpenCode 權限規則的控制層級。
 kind: feature
 module: tools-mcp
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - Permissions 透過系統規則限制代理可讀寫的檔案、可執行的命令與外部連線，不能只靠提示口頭約束。
+  - Codex 分離 sandbox 與 approval mode；Claude Code 採 permission mode 與 allow/deny/ask 規則；OpenCode 以有序規則（最後符合生效）與 policies 收斂權限。
+  - 排程或背景任務在無人看管執行下風險更高，啟動前務必驗證規則繼承順序與實際生效範圍。
+tags: [權限與安全, 工具與 MCP]
 related: [tools-mcp/mcp, best-practices, scenarios/skills-and-mcp]
 sources: [codex-cli-commands, codex-scheduled-tasks, claude-permissions, claude-best-practices, opencode-permissions]
 support:
@@ -35,54 +40,52 @@ import SourceList from '@components/SourceList.astro';
 
 ## 定義（Definition）
 
-Permissions 是 Harness 用來限制 Agent 可讀、編輯、執行或連接哪些資源的規則。Sandbox、核准流程、工具權限與外部服務授權是不同控制層，必須一起理解。
+Permissions 是執行平台用來限制代理可讀取、修改、執行或連線哪些資源的系統規則。Sandbox 環境邊界、人工核准流程、工具權限規則與外部服務憑證屬於不同控制層，必須一併盤點。
 
 ## 目的（Purpose）
 
-把 Agent 的可操作範圍縮到完成任務所需的最低程度，並讓有副作用的操作有明確的人工檢查點。規則要能解釋給使用者，也要能用安全任務驗證。
+將代理的可操作範圍縮限到完成目前任務所需的最小權限，並為具副作用的操作建立明確的人工檢查點。規則必須能向維護者清楚說明，也能透過安全測試驗證確實阻擋越權行為。
 
 ## 運作機制（Mechanism）
 
-Codex 將 sandbox 與 approval mode 分開設定：前者限制執行環境可見或可改的資源，後者決定何時暫停等核准。Claude Code 以 permission mode 搭配規則控制工具操作。OpenCode 使用有序規則對 action/resource 給出 `allow`、`ask` 或 `deny`，最後一個符合規則生效；`policies` 是另一層只會收緊權限的控制。
+Codex 將 sandbox（限制程序可見與可改的檔案、網路範圍）與 approval mode（決定何時暫停等待人工核准）分開設定。Claude Code 透過 permission modes 搭配 `allow`、`deny`、`ask` 規則控制工具動作。OpenCode 則採有序規則比對 action 與 resource（最後符合的規則生效），並另有只會收緊權限的 `policies` 層。
 
-## 使用方式（Usage）
+## 操作方式（How to Use）
 
-先從只讀檢查開始，再逐項增加必要權限：
+從唯讀檢視起步，再逐項開放任務確實需要的權限：
 
 ```text
 預設拒絕寫入和外網。允許讀取 src/**、執行 git status 與 git diff；任何 package install、commit、push、部署或寫入外部服務都先詢問。完成後列出本次用過的權限與副作用。
 ```
 
-檢查規則順序、繼承範圍及實際生效的權限模式。新的工作階段或排程任務也要重查執行環境。
+設定後需實際核對規則順序、繼承範圍與當下生效模式；切換新工作階段或建立排程任務時也應重新檢查執行環境。
 
 ## 適用時機（When to Use）
 
-- 開啟 shell、MCP 或外部服務等高影響工具前。
-- 建立排程、CI agent 或其他無人值守工作。
-- 讓 subagent、reviewer 或自訂 skill 只取得有限工具。
+- **開放高風險工具或非互動式執行：** 啟用 shell、寫檔、MCP 寫入或建立 CI／排程任務前。
+- **限定子任務邊界：** 讓 subagent、reviewer 或特定 skill 僅保有完成工作所需的最小工具集。
 
 ## 不適合時機（When Not to Use）
 
-- 用一條寬泛的 allow 規則解決重複核准，卻沒有檢查被放行的資源。
-- 以 Agent 的「我不會修改檔案」替代真正的工具權限限制。
-- 假設不同版本的 config 欄位或核准模式完全相同。
+- **以過於寬鬆的放行消除提示：** 為了減少核准次數而寫出未審查資源範圍的通用 `allow` 規則。
+- **依賴口頭承諾或跨版照搬：** 把代理的「我不會修改檔案」當成安全保障，或未核對版本即沿用舊設定鍵。
 
 ## 案例（Examples）
 
-除錯任務可允許讀取程式碼、執行指定測試和檢視 Git diff；禁止修改 `.env`、安裝套件及網路連線。若測試確實需要外部 fixture，再只放行 fixture host，並在結束後移除例外。
+除錯任務開放讀取程式碼、執行指定測試與查看 `git diff`，同時明確拒絕修改 `.env`、安裝套件與外網連線。若某項測試確實需要存取外部 fixture，只放行該特定 host 並在除錯結束後立即移除例外。
 
 ## 比較（Comparison）
 
-| 控制 | 主要作用 |
+| 控制層 | 主要作用 |
 | --- | --- |
-| Permission rule | 哪種工具可對哪個資源操作 |
-| Sandbox | 程序能接觸哪些檔案、網路或系統資源 |
-| Approval | 哪些動作要先暫停讓人核准 |
-| Service credential | Agent 連線到外部服務後可以做什麼 |
+| Permission rule | 哪個工具可對哪類資源執行允許、詢問或拒絕 |
+| Sandbox | 執行程序能接觸哪些檔案目錄、網路與系統資源 |
+| Approval | 哪些動作執行前必須暫停由人工確認 |
+| Service credential | 連線到外部服務後帳號本身擁有的寫入或刪除權限 |
 
 ## 限制與風險（Limitations）
 
-設定檔可能有優先序、平台差異或繼承規則。核准不代表操作安全，sandbox 也不一定能約束遠端 API 產生的副作用。使用有界測試驗證規則，輪替暴露的憑證，且不要把秘密寫入 prompt、repo 或 log。
+設定檔常有優先序、平台差異或上層繼承規則；此外，人工點擊核准不代表命令絕對安全，本機 sandbox 也未必能限制遠端 API 造成的外部副作用。應以限定範圍的測試驗證阻擋效果、定期輪替暴露風險的憑證，且絕不將機密寫入 prompt、repo 或 log。
 
 ## 平台支援（Platform Support）
 

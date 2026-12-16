@@ -1,39 +1,44 @@
 ---
 title: OpenCode 平台指南
-description: 整理 OpenCode 的版本範圍與 agents、skills、MCP、session 和 automation 操作。
+description: 整理 OpenCode V2 的版本範圍與 agents、skills、MCP、session 和 automation 操作。
 kind: platform
-updatedAt: '2026-12-13'
+updatedAt: '2026-12-16'
+summary:
+  - 本站收錄的 OpenCode 均指 V2，目前以 2.5.1 官方文件為主要依據（`/automation` 記錄自 V2.4.0 起）。
+  - OpenCode 的 Plan 是透過 `/agents` 選取的 primary agent，而非 `/plan` 指令；`/review` 與 `/goal` 由內建 plugin 提供，專案同名自訂指令可覆寫 `/review`。
+  - 工具權限採有序規則（最後符合規則生效）搭配只收緊不放寬的 policies，Skill 亦支援 `.claude/skills` 與 `.agents/skills` 相容路徑。
+tags: [OpenCode]
 related: [compare, commands/plan, context/compact, tools-mcp/mcp, orchestration/subagents]
-sources: [opencode-changelog, opencode-v2-release, opencode-tui, opencode-agents, opencode-skills, opencode-mcp, opencode-permissions, opencode-compaction, opencode-models]
+sources: [opencode-changelog, opencode-v2-release, opencode-tui, opencode-agents, opencode-skills, opencode-mcp, opencode-permissions, opencode-compaction, opencode-models, opencode-goal-plugin, opencode-review-command]
 ---
 
 import SourceList from '@components/SourceList.astro';
 
 ## 適用範圍
 
-本網站提到的 OpenCode 均指 **V2**，目前主要依 **2.5.1** 文件說明；各功能紀錄另列出適用介面與版本。
+本網站討論的 OpenCode 均指 **V2**，目前主要以 **2.5.1** 官方文件為基準；各功能頁面亦會逐項標明適用的操作介面（CLI、TUI、ACP 或 Desktop）與查核版本。
 
 ## 常用操作
 
 | 需求 | 操作 | 注意事項 |
 | --- | --- | --- |
-| 先規劃 | `/agents` 選 Plan | Plan 是 primary agent，不是 `/plan` slash command |
-| 建立新工作 | `/new` 或 Ctrl+X 後 N | 建立獨立 session |
-| 找回舊工作 | `/sessions` 或 Ctrl+X 後 L | 可以切換目錄與歷史 sessions |
-| Fork | command palette 的 `session.fork` | 從訊息分支；預設沒有快捷鍵 |
-| Compact | `session.compact` / `/compact` 支援表面 | 自動 compact 預設啟用，手動流程依 TUI／ACP 表面確認 |
-| 管理 MCP | `opencode mcp add/list`、`/mcps` | local/remote 設定使用 `mcp.servers` |
-| 管理工具權限 | `permissions` | Ordered rules；最後符合規則生效 |
-| 建立 custom command | `.opencode/commands/*.md` | `/review` 等名稱要先由專案定義 |
-| 建立排程 | `/automation` | V2.4.0 起的 changelog 記錄 prompt、script、shell 與 MCP event 自動化 |
+| 先規劃 | `/agents` 選取 Plan | `plan` 是 primary agent，並非 `/plan` slash command |
+| 建立新工作 | `/new` 或 `Ctrl+X` 後 `N` | 建立獨立 session |
+| 找回舊工作 | `/sessions` 或 `Ctrl+X` 後 `L` | 可切換目錄與歷史工作階段 |
+| 對話分支 | command palette 的 `session.fork` | 從指定訊息建立新對話分支；預設無快速鍵 |
+| 壓縮 Context | `session.compact` / `/compact` 支援介面 | 自動 compaction 預設啟用（保留約 15,000 tokens）；手動指令依 TUI／ACP 介面確認 |
+| 管理 MCP | `opencode mcp add/list`、`/mcps` | 集中設定 local/remote 連線與工具權限 |
+| 管理工具權限 | `permissions` | 有序規則（allow/ask/deny），最後符合規則生效；`policies` 只會收緊權限 |
+| 自訂指令 | `.opencode/commands/*.md` | 定義專案 prompt command；同名自訂可覆寫內建 `/review` 等指令 |
+| 建立排程 | `/automation` | V2.4.0 起 changelog 記錄支援 prompt、script、shell 與 MCP event 排程 |
 
 ## 確認版本
 
-以 OpenCode changelog 和固定版 GitHub release tag 記錄功能首次出現時間。若使用不同版本，需在比較頁的支援資訊中查看當前版本和 checked date，再回到對應 tag 驗證。
+功能首次支援時間以 OpenCode changelog 與固定版 GitHub release tag 為準。若使用的本機版本不同，請先核對各功能支援紀錄中的版本與查核日期，再回到對應 release tag 確認行為。
 
 ## 查看比較
 
-[開啟平台比較表](/compare/)；另可讀 [Plan](/commands/plan/)、[Skills](/skills/agent-skills/) 和 [MCP](/tools-mcp/mcp/)。
+前往 [Platform Comparison](/compare/) 查看三平台差異，或深入閱讀 [Plan](/commands/plan/)、[Agent Skills](/skills/agent-skills/) 與 [MCP](/tools-mcp/mcp/)。
 
 ## 官方參考
 

@@ -4,7 +4,7 @@
 
 - 以繁體中文說明，保留實際 command、檔名、config key 和必要英文術語。
 - 寫清楚前提、執行方式、實際行為與限制。避免為段落加空泛摘要或未查證的比較結論。
-- 不把相同名稱視為相同行為。標示平台表面、版本和必要條件。
+- 不把相同名稱視為相同行為。標示平台操作介面、版本和必要條件。
 - 引用官方文件和固定版本 release。每條支援紀錄包含查核日期與來源 ID。
 - 「尚未確認」代表目前找到的證據不足，並不等同「未支援」。
 
@@ -15,7 +15,7 @@
 1. 定義（Definition）
 2. 目的（Purpose）
 3. 運作機制（Mechanism）
-4. 使用方式（Usage）
+4. 操作方式（How to Use）
 5. 適用時機（When to Use）
 6. 不適合時機（When Not to Use）
 7. 案例（Examples）
@@ -35,6 +35,10 @@ title: 頁面標題
 description: 一句說清頁面能回答什麼
 kind: module # module | concept | feature | scenario | guide | platform | comparison
 updatedAt: 'YYYY-MM-DD'
+summary:
+  - 具體、有依據的本頁重點一
+  - 具體、有依據的本頁重點二
+tags: [核心架構, 指令與模式]
 related: [content/slug]
 sources: [source-id]
 ```
@@ -54,15 +58,23 @@ support:
 
 若支援狀態是 `unsupported`，來源必須明確說明目標版本或介面不提供該功能。`unconfirmed` 項目要註明尚缺的證據或替代方式。
 
+## 術語與用字一致性
+
+- 區分「操作方式（How to Use）」與「Token 消耗量（Token Usage）／Context 佔用量（Context Usage）」，不在功能操作章節使用易與用量混淆的 `Usage` 標題。
+- 區分「Git branch」與「對話分支（Conversation branch）」。
+- 統一使用「操作介面／介面（CLI、TUI、IDE、桌面 App、Web）」取代直譯的「表面」。
+- 除站名 `Harness Note` 與 `fundamentals.mdx` 定義段外，正文避免重複堆疊 `Harness`，改用「平台」、「系統」、「執行層」或「工具」。
+- 遵守台灣繁體中文慣用語，避免大陸用語與直譯英文腔：使用「本機／設定／資料／用戶端／快速鍵／結束碼／追查／根本原因／依需求／Context（或對話脈絡）／紀錄（名詞）／發布」等詞彙，避免「本地／配置／數據／客戶端／快捷鍵／退出碼／排查／根因／按需／上下文／發佈／跑通／跑穩／無人值守／回滾／端到端」。
+
 ## 官方來源登錄
 
 在 `content/data/sources.json` 新增唯一 `id`，並填入 `title`、官方 `url`、`sourceType`、`checkedAt`，平台專屬項目也填 `platform` 和 `checkedVersion`。優先使用：
 
-1. 官方當前使用手冊或 API reference。
+1. 官方現行使用手冊或 API reference。
 2. 能固定到版本的 release notes。
 3. 官方標準文件。
 
-搜尋結果摘要只用來找到原文，不作為頁面依據。連結若跳轉或失效，追蹤官方新位置並更新來源資訊。
+搜尋結果摘要只用來找到原文，不作為頁面依據。連結若重新導向或失效，追蹤官方新位置並更新來源資訊。
 
 ## 導覽維護
 

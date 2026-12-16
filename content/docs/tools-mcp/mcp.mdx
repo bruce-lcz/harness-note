@@ -1,9 +1,14 @@
 ---
 title: MCP：讓 Agent 連接外部工具與資料
-description: 介紹 Model Context Protocol 的工具邊界、平台連線方式、認證及權限風險。
+description: 介紹 Model Context Protocol 的工具邊界、平台連線方式、認證與權限風險。
 kind: feature
 module: tools-mcp
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - Model Context Protocol（MCP）讓開發代理以標準介面連接外部文件、issue 追蹤或查詢服務。
+  - 三平台皆支援本機 stdio 與遠端 HTTP 等設定，但設定檔位置與認證管理方式各自不同。
+  - MCP 只負責協定連線，外部回傳內容可能含 prompt injection，寫入工具必須配合權限控管。
+tags: [工具與 MCP, 權限與安全]
 related: [tools-mcp/permissions, skills/agent-skills, scenarios/skills-and-mcp]
 sources: [codex-mcp, codex-cli-commands, claude-mcp, opencode-mcp, mcp-spec]
 support:
@@ -35,50 +40,48 @@ import SourceList from '@components/SourceList.astro';
 
 ## 定義（Definition）
 
-Model Context Protocol（MCP）是一種讓 AI 應用與外部資料來源、工具及服務交換資訊的開放協定。Harness 是 MCP client；MCP server 發布工具、資源或提示，Agent 在獲得授權後呼叫。
+Model Context Protocol（MCP）是一種讓 AI 用戶端與外部資料來源、工具及服務交換資訊的開放協定。開發平台擔任 MCP client；MCP server 發布工具、資源或提示，代理在獲得授權後進行呼叫。
 
 ## 目的（Purpose）
 
-用標準連線方式讓 Agent 取得 repo 以外的上下文或操作能力，例如查內部文件、讀 issue、查監控資料。使用前要先確認 server 能讀什麼、能改什麼，以及結果是否可信。
+以標準化連線讓代理取得 repository 以外的即時 Context 或受控能力，例如查詢官方文件、讀取 issue 或檢視監控狀態。啟用前必須先確認 server 可讀取什麼、能修改什麼，以及回傳資料是否可信。
 
 ## 運作機制（Mechanism）
 
-Client 啟動 local server，或連到 remote endpoint，協商能力後取得工具清單。模型只看到當前可用工具及 schema；呼叫結果再回到對話。Codex CLI 和 OpenCode 支援 stdio 與 Streamable HTTP；Claude Code 依其 MCP 設定載入 server。協定本身不決定組織授權，具體存取仍由 server 認證與 Harness permissions 控制。
+Client 啟動本機 server 或連線至遠端 endpoint，協商能力後取得可用工具清單與 schema；呼叫結果會回傳進對話 Context。Codex CLI 與 OpenCode 支援 stdio 與 Streamable HTTP；Claude Code 依其使用者或專案 MCP 設定載入 server。協定本身不取代組織授權，實際存取仍由 server 認證與平台權限規則共同把關。
 
-## 使用方式（Usage）
+## 操作方式（How to Use）
 
-從唯讀且範圍小的 server 開始。在 Codex CLI 的示例中：
+先從唯讀且範圍小的 server 開始測試。以 Codex CLI 為例：
 
 ```bash
 codex mcp add docs --url https://example.test/mcp
 codex mcp list
 ```
 
-連線後要求 Agent 只查一份非敏感文件，核對 server 名稱、tool 名稱和回應來源。正式使用前再審查授權範圍、API token 儲存位置和 server 更新方式。
+連線後先請代理查詢一份非敏感文件，核對 server 名稱、tool 名稱與回應來源；正式啟用前再審查授權範圍、憑證儲存位置與 server 更新方式。
 
 ## 適用時機（When to Use）
 
-- 需要存取本機 workspace 之外的結構化資料或服務。
-- 一個 server 要供多個相容 Harness 共用。
-- 工具需要有清楚的 schema、驗證和可觀測執行紀錄。
+- **存取 workspace 外部資料：** 需要查詢結構化外部服務，或希望同一套工具介面跨多個相容平台共用。
+- **需具明確 schema 與紀錄：** 工具呼叫需要清楚的參數驗證與可觀測的執行軌跡。
 
 ## 不適合時機（When Not to Use）
 
-- 資訊已在 repo 中，讀取檔案更簡單且容易審查。
-- 需要的操作有既有 CLI，可重現地直接執行。
-- server 來源、資料流和寫入權限尚未經過檢查。
+- **已有 repo 檔案或本機 CLI：** 直接讀檔或執行既有 CLI 更簡單、容易審查且不會額外增加 context 負載。
+- **信任邊界尚未盤點：** server 來源、資料留存方式或寫入權限尚未經安全檢查。
 
 ## 案例（Examples）
 
-給文件 MCP 唯讀權限，讓 Agent 查詢目前版本的框架文件，再把引用頁面和版本附在實作計畫中。若 Agent 要建立 issue，必須使用另一個已授權的寫入工具，並在提交前讓人確認標題、內容和 repo。
+將文件查詢 MCP 設為唯讀，讓代理查詢對應版本的框架文件，並將來源頁與版本寫入實作計畫；若需要建立 issue，則改用另一個獨立授權的寫入工具，且在送出前由人工核准標題、內容與目標 repo。
 
 ## 比較（Comparison）
 
-MCP 定義 client 和 server 之間如何發現與呼叫能力；Skill 說明何時及如何使用能力；Permission 限制某個工具能否對特定資源執行動作；一般 API client 則是直接依供應商 API 操作。
+MCP 定義 client 與 server 如何探索並呼叫工具；Skill 說明何時與如何使用該能力；Permission 控制工具能否對特定資源執行動作；傳統 API client 則直接耦合各家供應商介面。
 
 ## 限制與風險（Limitations）
 
-MCP server 可回傳不可信文字，也可能把外部資料帶入上下文，觸發 prompt injection。具寫入權限的工具可能造成外部副作用。使用最小授權、唯讀測試、固定來源和時間限制；不把工具回應當成經過驗證的程式碼或指令。
+MCP server 回傳的外部文字可能夾帶惡意指令（prompt injection），寫入型工具也可能產生不可逆的外部副作用；此外，載入過多工具 schema 也會佔用 context window。應落實最小授權、唯讀測試與來源固定，切勿將工具輸出直接視為可信程式或指令。
 
 ## 平台支援（Platform Support）
 

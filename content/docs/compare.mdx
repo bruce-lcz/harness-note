@@ -1,8 +1,13 @@
 ---
 title: Platform Comparison
-description: 依官方文件比較 Codex、Claude Code、OpenCode 的功能、介面與版本限制。
+description: 依官方文件與固定版本比較 Codex、Claude Code 與 OpenCode 的功能支援、操作介面與版本限制。
 kind: comparison
-updatedAt: '2026-12-13'
+updatedAt: '2026-12-15'
+summary:
+  - 彙整 13 項核心功能在 Codex、Claude Code 與 OpenCode V2 的支援狀態、版本基準與操作介面。
+  - 「尚未確認」代表目前官方來源不足以證實，並不等同於平台一定沒有該功能。
+  - 跨平台比較需依實際行為與隔離機制判斷，例如 Plan 可能對應模式切換或獨立 agent。
+tags: [Codex, Claude Code, OpenCode]
 related: [platforms/codex, platforms/claude-code, platforms/opencode]
 sources: [codex-release, claude-release, opencode-v2-release]
 ---
@@ -12,23 +17,23 @@ import SourceList from '@components/SourceList.astro';
 
 ## 比較範圍
 
-各欄資料來自功能文章的支援紀錄；介面與版本詳見各項支援細節。
+下表資料直接彙整自各篇功能紀錄的支援資料；詳細操作介面、前提條件與來源連結請點選「支援細節」查看。
 
 <PlatformComparison />
 
-## 狀態讀法
+## 支援狀態判讀原則
 
-- **已支援：** 在所列版本或官方文件範圍中有直接證據；仍可能受模型、方案、設定或表面限制。
-- **未支援：** 官方文件明確指出該版本或介面不提供該能力。
-- **尚未確認：** 目前未找到足以確認的官方證據。這不代表功能不存在。
+- **已支援：** 在所列版本或官方文件範圍中有直接證據；實際可用性仍可能受模型、方案、設定或操作介面限制。
+- **未支援：** 官方文件明確指出該版本或操作介面不提供該能力。
+- **尚未確認：** 目前未找到足以確認的官方證據，不代表功能確定不存在。
 
-具體的替代操作和差異寫在每篇[功能說明](/commands/)。特別注意 `Plan` 可能是模式、Agent 或自訂命令；`Review` 可能是內建工具或 prompt template。請按功能語意和執行方式比較，不只看 command 字串。
+具體替代方案與差異寫在各篇功能紀錄及[指令總覽](/commands/)。特別留意 `Plan` 可能是模式切換、獨立 agent 或自訂指令；`Review` 可能是內建功能或專案自訂的 prompt template，比較時應以實際作用為準。
 
 ## 平台專頁
 
-- [Codex](/platforms/codex/)：CLI、桌面 App 和 web/cloud 的操作範圍。
-- [Claude Code](/platforms/claude-code/)：session、command、skills 和遠端排程差異。
-- [OpenCode](/platforms/opencode/)：版本範圍、設定及功能。
+- [Codex 平台指南](/platforms/codex/)：CLI、桌面 App 與雲端環境的操作範圍與限制。
+- [Claude Code 平台指南](/platforms/claude-code/)：session、指令別名、skills 與遠端排程差異。
+- [OpenCode 平台指南](/platforms/opencode/)：V2 版本範圍、設定欄位與 TUI/CLI 功能。
 
 ## 官方參考
 

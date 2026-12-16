@@ -1,9 +1,14 @@
 ---
 title: Agent Instructions
-description: 將專案的持續規則寫成範圍清楚、可檢查且不混入任務細節的指令。
+description: 將專案的持續規則寫成範圍清楚、可檢查且不混入單次任務細節的指令檔。
 kind: module
 module: instructions
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - Instruction file 用來固定跨任務適用的專案慣例與禁止事項，不應塞入單次需求規格。
+  - 有效規則應寫出可驗證的檢查動作或路徑邊界，避免抽象口號。
+  - 各平台的預設檔名、階層載入順序與個人 memory 範圍不同，建檔前須先核對官方規則。
+tags: [規則與知識]
 related: [instructions/agent-instructions, skills/agent-skills, scenarios/knowledge-base]
 sources: [codex-best-practices, claude-best-practices, opencode-agents]
 ---
@@ -12,11 +17,11 @@ import SourceList from '@components/SourceList.astro';
 
 ## 指令檔的角色
 
-Agent instruction file 用來描述跨任務都要遵守的專案慣例，例如測試命令、套件結構、API 相容要求和不得觸碰的目錄。它不是整份產品需求，也不應塞入只適用於一次工作的臨時 prompt。
+Agent instruction file 用來描述跨多次任務都要遵守的專案慣例，例如測試命令、套件邊界、API 相容要求與不得修改的目錄。它不是整份產品需求文件，也不應塞入只適用於單次工作的臨時指令；長篇教學或操作流程應拆至連結文件或 [Agent Skills](/skills/agent-skills/)。
 
-## 寫出能執行的規則
+## 寫出能檢查是否遵守的規則
 
-好的規則可由工作結果判斷是否遵守：
+好的規則能直接透過執行結果或 diff 判斷是否達成：
 
 ```markdown
 - 新增 API endpoint 時，同步更新 `openapi.yaml` 和 `api-contract` tests。
@@ -24,13 +29,16 @@ Agent instruction file 用來描述跨任務都要遵守的專案慣例，例如
 - 不要編輯 `src/generated/`；更新 generator input 後重新產生。
 ```
 
-避免「保持品質」「寫乾淨程式」這類沒有可觀察行動的句子。每條規則要短，並指出適用範圍或驗證方法。
+避免「保持品質」、「寫乾淨程式」這類缺乏可觀察行動的句子。每條規則保持簡短，並標明適用路徑或對應驗證命令。
 
-## 分層與優先序
+## 何時放進規則檔、何時拆成 Skill
 
-不同 Harness 對全域、專案、子目錄和使用者設定的載入規則各不相同。建立資料庫前先查該平台的官方規則；將只適用於一個子目錄的細節放在該目錄附近，避免全域檔案過長。
+- **放入 Instruction file：** 每次開新工作階段都必須先知道的專案事實、禁止事項與共用檢查命令。
+- **改用 Skill：** 只有特定任務（如發布前檢查、建立資料庫遷移）才需要的多步驟操作流程與範本。
 
-從[Agent Instructions 詳解](/instructions/agent-instructions/)查看 Codex、Claude Code 和 OpenCode 的檔名及位置。要封裝可重複操作流程時，用 [Agent Skills](/skills/agent-skills/) 而非把流程貼到所有 session。
+## 分層載入與優先序
+
+不同平台對全域、專案根目錄、子目錄與使用者設定的載入規則各不相同。只適用於特定套件或子目錄的細節應放在該目錄附近，避免根目錄指令檔過長而浪費每個工作階段的 context 空間。詳細檔名與平台比較見 [Agent Instructions 詳解](/instructions/agent-instructions/)。
 
 ## 官方參考
 

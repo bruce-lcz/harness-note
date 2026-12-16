@@ -5,7 +5,12 @@ kind: scenario
 primaryPlatform: opencode
 primaryVersion: 'OpenCode 2.5.1'
 features: [instructions/agent-instructions, skills/agent-skills, commands/new-session]
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - 根目錄 `AGENTS.md` 只保留通用命令與禁止事項，子目錄規則就近放置，避免每次對話載入過長規則。
+  - 將多步驟重複流程拆入 `.opencode/skills/<id>/SKILL.md`，讓指令檔與技能各司其職。
+  - 建置完成後務必用 `/new` 開新 session 實測問答，驗證代理確實能定位正確規則與測試命令。
+tags: [實戰情境, 規則與知識, OpenCode]
 related: [instructions, skills/agent-skills, scenarios/skills-and-mcp]
 sources: [opencode-agents, opencode-skills, opencode-tui]
 ---
@@ -14,19 +19,19 @@ import SourceList from '@components/SourceList.astro';
 
 ## 任務目標
 
-讓新的 OpenCode session 能找到測試方式、套件邊界和禁止事項，而不必把整個內部 wiki 貼入每次 prompt。
+讓新開啟的 OpenCode 工作階段能快速定位測試命令、套件邊界與禁止事項，而不必每次手動將整份內部 wiki 貼進 prompt。
 
 ## 前置條件
 
-確認 repo 結構、各 package 的 owner、已維護的 README、最常見錯誤和目前可信的測試命令。不要將含敏感資料的內部 wiki 複製到公共 repo。
+先盤點 repo 目錄結構、各 package 負責人、已維護的 README、常見踩雷點與目前可信的測試命令；切勿將含憑證或機密的內部文件直接複製進公開 repository。
 
 ## 操作順序
 
-1. 在 repo root 寫入短版 `AGENTS.md`，記錄通用命令、package manager、生成檔規則和下層文件連結。
-2. 將只適用於特定子目錄的慣例放在該目錄的 instructions file，不要把所有例外放 root。
-3. 在 `docs/` 放入可信的架構和 API 資料；確認連結可由 repo 相對路徑定位。
-4. 將跨任務流程，例如發布前檢查，封裝成 `.opencode/skills/<skill-id>/SKILL.md`，不要在 instructions 重複貼完整程序。
-5. 執行 `/new` 開新 session，要求 Agent 找出目前目錄適用的測試、規則和範例檔案。
+1. 在 repo 根目錄撰寫精簡的 `AGENTS.md`，記錄共用命令、package manager、產出檔規範與深層文件連結。
+2. 將僅適用特定子目錄的規則寫在該目錄的指令檔中，不要把所有例外堆在根目錄。
+3. 在 `docs/` 整理可信的架構與 API 參考，確保指令檔中的相對路徑連結皆可正確解析。
+4. 把跨任務標準程序（如發布前檢查）封裝進 `.opencode/skills/<skill-id>/SKILL.md`，避免在規則檔重複貼入長步驟。
+5. 執行 `/new` 開啟乾淨 session，測試代理能否針對指定目錄正確指出適用規則、測試命令與參考檔案。
 
 ## Prompt 範例
 
@@ -36,19 +41,18 @@ import SourceList from '@components/SourceList.astro';
 
 ## 其他平台差異
 
-- **Codex：** 採 `AGENTS.md`；依官方的 root 到子目錄載入規則測試適用範圍。可把共用 Skills 放到團隊確認的技能路徑。
-- **Claude Code：** 採 `CLAUDE.md` 和 Claude 的 memory/skills 結構；新 session 仍會載入適用的 project instructions，但不會自動帶入舊對話內容。
+- **Codex：** 同樣採 `AGENTS.md` 並依目錄由根向下合併；共用 Skills 可放入 `.agents/skills` 等官方路徑。
+- **Claude Code：** 採 `CLAUDE.md` 與 Claude 的設定／skills 結構；開新 session 仍會載入適用規則檔，但不會帶入舊對話內容（且需區分團隊規則與 Auto Memory）。
 
 ## 失敗處理
 
-如果新 session 說不出命令，先檢查啟動目錄和檔案命名，再確認 instruction 是否被正確發現。若檔案過長，拆出深層規則並在適用處連結；不要用多份互相矛盾的規則反覆覆蓋。
+若新 session 無法答出正確命令，先檢查啟動工作目錄與檔案命名是否符合平台規範，再確認是否因規則過長被忽略；發現相互矛盾的指示時應合併精簡，避免多份規則覆蓋打架。
 
 ## 驗收標準
 
-- 新 session 正確指出適用指令、測試命令和相關文件。
-- 同層及深層規則各自出現在預期範圍。
-- Skills 僅描述重複流程，沒有重複常設規則。
-- 文件不含憑證、過時命令或無法訪問的連結。
+- 全新開啟的 session 能準確說出根目錄與目標子目錄適用的規則、測試命令及依據路徑。
+- 知識檔與 Skills 分工清楚，重複流程未重複貼入常設規則檔。
+- 所有文件與連結均可存取，且不含憑證或過時命令。
 
 ## 官方參考
 

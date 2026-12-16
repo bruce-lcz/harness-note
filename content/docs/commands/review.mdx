@@ -1,11 +1,16 @@
 ---
 title: Review：把變更交給第二次檢查
-description: 使用 Codex 與 Claude Code 的原生 Review 操作；在 OpenCode 自訂 review 命令並驗收發現。
+description: 比較 Codex、Claude Code 與 OpenCode 的 /review 操作；OpenCode 內建 /review 為 prompt template，並說明如何驗收發現。
 kind: feature
 module: commands
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-16'
+summary:
+  - Review 針對指定 diff 或基準進行缺陷檢查，要求每項發現附上程式碼位置與觸發條件。
+  - Codex（`/review`）與 Claude Code（`/code-review`、別名 `/review`）為內建流程；OpenCode 亦內建 `/review`，但由 prompt template 驅動，先以 `git diff` 等工具蒐集變更再依模板審查。專案同名自訂指令可覆寫內建版。
+  - Review 結果僅供查證，不能取代單元測試、型別檢查或人工合併核准。
+tags: [指令與模式, 開發流程]
 related: [workflow/development-loop, scenarios/code-review]
-sources: [codex-cli-commands, codex-app-commands, claude-commands, opencode-commands]
+sources: [codex-cli-commands, codex-app-commands, claude-commands, opencode-commands, opencode-review-command]
 support:
   - platform: codex
     surface: CLI 與桌面 App
@@ -23,11 +28,11 @@ support:
     details: /review 是 /code-review 的別名；可指定 diff、分支、路徑或 PR。
   - platform: opencode-v2
     surface: CLI / TUI
-    status: unconfirmed
+    status: supported
     checkedVersion: '2.5.1'
-    checkedAt: '2026-12-12'
-    sourceIds: [opencode-commands]
-    alternative: 官方提供自訂 commands；/review 必須由專案定義，或以一般提示要求檢視 diff。
+    checkedAt: '2026-12-16'
+    sourceIds: [opencode-commands, opencode-review-command]
+    details: 內建 opencode.command plugin 註冊 /review（review changes [commit|branch|pr]，預設審查未提交變更）；實作為 prompt template，指示代理以 git diff/status 蒐集變更並讀取完整檔案後再審查，專案同名自訂 command 可覆寫。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -35,36 +40,35 @@ import SourceList from '@components/SourceList.astro';
 
 ## 定義（Definition）
 
-Review 是針對一組變更找出可具體描述的錯誤、回歸和缺少的測試。它和一般「看一下程式碼」不同之處，在於明確指定檢查範圍，並要求每項發現附有程式位置與影響。
+Review 是針對一組明確變更找出可具體重現的錯誤、回歸風險與缺漏測試。它與隨口「看一下程式碼」的差別，在於事先限定檢查範圍，並要求每項發現附帶位置與實質影響。
 
 ## 目的（Purpose）
 
-在合併前找出 diff 中可重現的問題，幫助作者補上測試或修正。Review 結果是待確認的發現清單，不是品質背書；作者仍需閱讀程式和測試結果。
+在合併前抓出 diff 中潛在的正確性或邊界問題，協助作者補上測試或修正。Review 輸出是待查證清單，不是品質背書，最終仍須由作者檢視程式與測試結果。
 
 ## 運作機制（Mechanism）
 
-Codex `/review` 和 Claude Code `/code-review` 會把當前變更或指定目標交給檢查流程。Claude 的 `/review` 是別名。OpenCode 提供可自訂的 `/review` prompt command，將命令文字擴成提示；它不等同於 OpenCode 內建的專用審查器。
+Codex `/review`（CLI 另有 `codex review` 子命令）與 Claude Code `/code-review`（`/review` 為其別名）會將目前變更或指定基準交給審查流程。OpenCode 的 `/review` 由內建 `opencode.command` plugin 註冊，模板依傳入參數決定範圍：無參數以 `git diff`、`git diff --cached` 與 `git status --short` 蒐集未提交變更，commit 用 `git show`，branch 用 `git diff <branch>...HEAD`，PR 用 `gh pr view/diff`，並要求讀取完整檔案再判斷。它與專案自訂指令一樣是 prompt template 驅動的流程，不是獨立審查引擎；以同名自訂 command 可覆寫內建版。
 
-## 使用方式（Usage）
+## 操作方式（How to Use）
 
-指定基準、範圍和輸出規格：
+明確指定比對基準、檢查範圍與輸出格式：
 
 ```text
-檢查目前相對 main 的 diff。只回報可由程式碼證據支持的 correctness bug。每項列出嚴重度、檔案與行、觸發條件、影響；沒有發現就明確寫「未發現」，不要猜測。
+檢查目前相對 main 的 diff。只回報可由程式碼證據佐證的 correctness bug。每項列出嚴重度、檔案與行號、觸發條件、影響；沒有發現就明確寫「未發現」，不要猜測。
 ```
 
-修正前先確認發現真的成立；修正後新增或調整回歸測試，再重新檢查 diff。
+修補前先在本機核對每條發現是否成立；修正後補上回歸測試，再重新檢查 diff。
 
 ## 適用時機（When to Use）
 
-- 交付前檢查一個相對完整、範圍清楚的 diff。
-- 作者希望找另一個檢查角度，特別是邊界條件和錯誤路徑。
-- 專案已有 code review checklist，可轉成可重用的 command 或 skill。
+- **交付前檢視明確 diff：** 需要第二個視角檢查邊界條件、錯誤處理或相容性風險。
+- **團隊標準化檢查：** 已有固定 code review checklist，適合寫成可重用的 command 或 skill。
 
 ## 不適合時機（When Not to Use）
 
-- 尚未完成的工作樹混有多個不相關變更。先拆分或指定要審查的 commit／路徑。
-- 把 AI review 當成 security audit、測試或人工核准的替代品。
+- **工作目錄混雜多項未完成改動：** 應先拆分 commit 或指定特定路徑與基準再審查。
+- **當作測試或安全稽核替代品：** AI review 不能代替自動化測試、靜態分析或人工核准。
 
 ## 案例（Examples）
 
@@ -72,7 +76,7 @@ Codex `/review` 和 Claude Code `/code-review` 會把當前變更或指定目標
 Review staged changes against the previous release tag. Prioritize data loss, authorization gaps, and backwards compatibility. Cite exact lines and state what input or state triggers each issue. Do not edit files.
 ```
 
-若結果提到「空值會造成錯誤」，用測試或最小輸入重現，再決定是否修正。
+若回報指出「空值會導致錯誤」，先寫出最小測試重現問題，再決定修正方案。
 
 ## 比較（Comparison）
 
@@ -85,7 +89,7 @@ Review staged changes against the previous release tag. Prioritize data loss, au
 
 ## 限制與風險（Limitations）
 
-Review 可能漏掉問題，也可能把風格偏好誤報為 bug。上下文不完整、基準選錯、diff 過大都會降低結果品質。請對每項發現做證據核對，並保留測試執行結果；不把「無發現」解讀為「沒有風險」。
+Review 可能漏報問題，也可能把個人風格偏好誤報為 bug；Context 不足、基準選錯或 diff 過大都會降低準確度。對每條發現做證據查核並保留測試輸出，不把「未發現問題」直接解讀為「零風險」。
 
 ## 平台支援（Platform Support）
 

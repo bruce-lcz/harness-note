@@ -25,7 +25,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Harness Note',
-			description: 'Agent Harness 工程的繁體中文學習與參考資料。',
+			description: 'Codex、Claude Code 與 OpenCode 開發代理工具的繁體中文參考與實務指南。',
 			favicon: '/favicon.svg',
 			defaultLocale: 'root',
 			locales: {
@@ -43,14 +43,14 @@ export default defineConfig({
 			sidebar: [
 				{ label: '開始', items: [{ slug: 'start', label: '學習入口' }] },
 				{
-					label: 'Harness 核心',
+					label: '核心能力',
 					items: [
-						{ slug: 'fundamentals', label: 'Harness Fundamentals' },
+						{ slug: 'fundamentals', label: '運作基礎' },
 						{
 							label: '指令與工作階段',
 							collapsed: true,
 							items: [
-								{ slug: 'commands', label: 'Harness Commands' },
+								{ slug: 'commands', label: '指令總覽' },
 								{ slug: 'commands/goal', label: 'Goal' }, { slug: 'commands/plan', label: 'Plan' },
 								{ slug: 'commands/review', label: 'Review' }, { slug: 'commands/new-session', label: 'New Session' },
 								{ slug: 'commands/fork', label: 'Fork' }, { slug: 'commands/resume', label: 'Resume' },

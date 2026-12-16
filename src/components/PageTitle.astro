@@ -6,29 +6,55 @@ const route = Astro.locals.starlightRoute;
 const data = route.entry.data as typeof route.entry.data & {
 	kind?: string;
 	updatedAt?: string;
+	summary?: string[];
+	tags?: string[];
 	sources?: string[];
 	support?: Array<{ platform: string; checkedVersion: string; checkedAt: string; status: string }>;
 };
 const recordLabels: Record<string, string> = {
 	module: '知識模組', concept: '核心概念', feature: '功能紀錄', scenario: '情境流程',
-	guide: '學習指南', platform: '平台資料', comparison: '平台比較',
+	guide: '學習指南', platform: '平台指南', comparison: '平台比較',
 };
 const platformLabels: Record<string, string> = {
 	codex: 'Codex', 'claude-code': 'Claude Code', 'opencode-v2': 'OpenCode',
 };
 const support = data.support ?? [];
-const scopes = [...new Map(support.map((item) => [item.platform, `${platformLabels[item.platform] ?? item.platform} · ${item.checkedVersion}`])).values()];
+const summary = data.summary ?? [];
 const label = recordLabels[data.kind ?? ''] ?? '知識紀錄';
+const tags = (data.tags ?? []).filter((tag) => tag !== label);
+const scopes = [...new Map(support.map((item) => [item.platform, `${platformLabels[item.platform] ?? item.platform} · ${item.checkedVersion}`])).values()];
+
+function tokenizeInlineCode(text: string) {
+	return text.split(/(`[^`]+`)/g).filter(Boolean).map((part) => ({
+		code: part.startsWith('`') && part.endsWith('`') && part.length >= 2,
+		text: part.startsWith('`') && part.endsWith('`') && part.length >= 2 ? part.slice(1, -1) : part,
+	}));
+}
 ---
 
 <header class="record-heading">
 	<div class="record-heading__meta">
-		<span>{label}</span>
+		<ul class="record-tags" aria-label="頁面分類標籤">
+			<li class="record-tag record-tag--kind">{label}</li>
+			{tags.map((tag) => <li class="record-tag">{tag}</li>)}
+		</ul>
 		<span class="record-heading__id">{route.entry.id}</span>
 	</div>
 	<h1 id="_top">{data.title}</h1>
 	{data.description && <p class="record-heading__description">{data.description}</p>}
-	{Astro.url.pathname === import.meta.env.BASE_URL && <a class="home-start" href={`${import.meta.env.BASE_URL}fundamentals/`}>開始學習 Harness 基礎 →</a>}
+	{Astro.url.pathname === import.meta.env.BASE_URL && <a class="home-start" href={`${import.meta.env.BASE_URL}fundamentals/`}>開始學習運作基礎 →</a>}
+	{summary.length > 0 && (
+		<section class="record-summary" aria-labelledby="page-summary-title">
+			<h2 id="page-summary-title" class="record-summary__title">重點摘要</h2>
+			<ul class="record-summary__list">
+				{summary.map((item) => (
+					<li>
+						{tokenizeInlineCode(item).map((part) => (part.code ? <code>{part.text}</code> : part.text))}
+					</li>
+				))}
+			</ul>
+		</section>
+	)}
 	{scopes.length > 0 && (
 		<div class="record-heading__scope" aria-label="平台和版本範圍">
 			<span class="record-heading__scope-label">平台／版本範圍</span>
@@ -44,16 +70,25 @@ const label = recordLabels[data.kind ?? ''] ?? '知識紀錄';
 
 <style>
 	.record-heading { max-width: 44rem; }
-	.record-heading__meta { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; color: var(--sl-color-accent); font: 600 .8125rem/1.5 var(--sl-font); }
+	.record-heading__meta { display: flex; flex-wrap: wrap; gap: .5rem .85rem; align-items: center; font: 600 .8125rem/1.4 var(--sl-font); }
+	.record-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+	.record-tag { border: 1px solid var(--sl-color-hairline-shade); border-radius: 0; padding: .12rem .45rem; color: var(--sl-color-gray-2); font-size: .78rem; font-weight: 500; line-height: 1.4; }
+	.record-tag--kind { border-color: var(--sl-color-accent); background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); font-weight: 600; }
 	.record-heading__id { color: var(--sl-color-gray-3); font-family: var(--sl-font-mono); font-weight: 400; overflow-wrap: anywhere; }
-	.record-heading h1 { margin: .5rem 0 .75rem; color: var(--sl-color-white); font-size: clamp(1.875rem, 3vw, 2.375rem); font-weight: 700; line-height: 1.3; text-wrap: balance; }
+	.record-heading h1 { margin: .55rem 0 .75rem; color: var(--sl-color-white); font-size: clamp(1.875rem, 3vw, 2.375rem); font-weight: 700; line-height: 1.3; text-wrap: balance; }
 	.home-start { margin-top: 1rem; }
 	.record-heading__description { max-width: 66ch; margin: 0; color: var(--sl-color-gray-2); font-size: 1.15rem; line-height: 1.65; }
-	.record-heading__scope { margin-top: 1.25rem; padding: .8rem 1rem; background: var(--sl-color-accent-low); color: var(--sl-color-text); }
+	.record-summary { margin-top: 1.15rem; border: 1px solid var(--sl-color-hairline); border-inline-start: 3px solid var(--sl-color-accent); padding: .85rem 1rem .9rem 1.05rem; background: var(--sl-color-bg); }
+	.record-summary__title { margin: 0 0 .45rem; color: var(--sl-color-accent-high); font-size: .82rem; font-weight: 700; letter-spacing: .03em; }
+	.record-summary__list { margin: 0; padding-inline-start: 1.15rem; color: var(--sl-color-text); font-size: .95rem; line-height: 1.65; }
+	.record-summary__list li + li { margin-top: .28rem; }
+	.record-summary__list code { background: var(--sl-color-bg-inline-code); padding: .08rem .3rem; font-size: .88em; font-family: var(--sl-font-mono); }
+	.record-heading__scope { margin-top: 1.1rem; padding: .8rem 1rem; background: var(--sl-color-accent-low); color: var(--sl-color-text); }
 	.record-heading__scope-label { display: block; margin-bottom: .3rem; font-size: .78rem; font-weight: 700; }
 	.record-heading__scope ul { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; padding: 0; list-style: none; font-size: .9rem; }
 	.record-heading__dates { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .8rem; color: var(--sl-color-gray-2); font-size: .82rem; }
 	@media (min-width: 50rem) { .record-heading__dates { display: none; } }
+	@media (max-width: 49.99rem) { .record-summary { padding: .75rem .85rem .8rem .9rem; } }
 	.inline-mobile-toc { margin-top: 1rem; }
 	@media (min-width: 72rem) { .inline-mobile-toc { display: none; } }
 </style>

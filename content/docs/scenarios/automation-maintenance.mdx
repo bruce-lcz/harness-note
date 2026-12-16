@@ -5,7 +5,12 @@ kind: scenario
 primaryPlatform: codex
 primaryVersion: 'ChatGPT desktop app; scheduled task docs'
 features: [automation/automation, skills/agent-skills, tools-mcp/permissions]
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - 所有排程任務必須先在一般 Codex 對話手動試跑並固定輸出格式，確認可重現後才轉入排程。
+  - 首版僅開放唯讀工具與最小網路（必要時搭配獨立 worktree），嚴禁自動修改檔案、開 PR 或重跑 workflow。
+  - 區分本機與雲端執行環境的依賴限制，上線後逐次檢查前幾筆執行紀錄再長期啟用。
+tags: [實戰情境, 排程自動化, 權限與安全, Codex]
 related: [automation, skills/agent-skills, tools-mcp/permissions]
 sources: [codex-scheduled-tasks, codex-best-practices, codex-worktrees, claude-scheduled-tasks, opencode-changelog]
 ---
@@ -14,19 +19,19 @@ import SourceList from '@components/SourceList.astro';
 
 ## 任務目標
 
-每天整理 CI 失敗和最近程式碼變化，產生待維護者檢查的報告。第一版不改程式、不重跑 workflow、不開 issue 或 PR。
+建立每日自動整理的維運巡檢報告，彙整近期提交變化與 CI 失敗資訊供維護者判讀；第一版嚴格唯讀，不修改程式、不重跑 workflow，也不自動開立 issue 或 PR。
 
 ## 前置條件
 
-準備一個能讀取 repo 與 CI 結果的 Codex App project，確認預計使用的本機或雲端執行環境。若任務要讀本機資料，桌面 App 執行時需有該資料夾且電腦保持開啟。
+準備好能讀取目標 repo 與 CI 狀態的 Codex App project，並確認實際選用的是本機還是雲端執行環境；若任務需存取本機專案資料夾，桌面 App 在排程時段內必須保持開啟。
 
 ## 操作順序
 
-1. 先在一般 Codex chat 手動執行 prompt，檢查來源、時間範圍和報告格式。
-2. 在 Codex App 的 Scheduled 頁面建立週期任務，選擇 project 和執行位置。Git repo 可選 local project 或獨立 worktree；首次使用 worktree 可避免碰到未完成的本機改動。
-3. 限定唯讀工具和最小必要網路。為 prompt 加入失敗時回報方式，不讓它嘗試自行修復。
-4. 檢查前幾次執行結果，確認事件不漏報、重複報告可辨識、執行紀錄能找到。
-5. 若範圍或排程不再需要，在 Scheduled 管理介面暫停或刪除任務，再確認後續沒有新執行。
+1. 先在一般 Codex chat 手動跑過目標 prompt，確認資料來源、時間範圍與報告格式符合預期。
+2. 在 Codex App 的 Scheduled 介面建立週期任務並指定 project 與執行位置；本機 Git repo 優先選用獨立 worktree，避免影響未完成的本機工作。
+3. 僅授予唯讀工具與最小必要網路權限，並在 prompt 明訂資料異常時僅回報缺項、不得嘗試自行修復。
+4. 上線後實際檢視前幾次排程的執行紀錄，確認無漏報、無重複雜訊且未觸發未預期寫入。
+5. 任務不再需要時，從 Scheduled 管理介面暫停或刪除，並確認後續不再產生新執行紀錄。
 
 ## Prompt 範例
 
@@ -36,19 +41,18 @@ import SourceList from '@components/SourceList.astro';
 
 ## 其他平台差異
 
-- **Claude Code：** 可評估本機 scheduled tasks 或 cloud Routines。先確認要執行的環境及帳號可用範圍，避免把本機 checkout 誤認為雲端可見。
-- **OpenCode：** 官方 changelog 自 V2.4.0 記錄 `/automation`，可排程 prompt、script、shell 或 MCP event；建立 shell automation 時須核准，並檢視每次執行紀錄。
+- **Claude Code：** 可選用本機 scheduled tasks 或雲端 Routines；建置前須確認執行環境與帳號可用範圍，避免誤認雲端能讀取本機未推送的 checkout。
+- **OpenCode：** 官方 changelog 自 V2.4.0 記錄 `/automation`，支援排程 prompt、script、shell 或 MCP event；建立 shell automation 需經核准並留存執行紀錄。
 
 ## 失敗處理
 
-若資料過期或權限遭拒，回報不可用來源並停下；不要放寬整個 workspace 權限。若發現自動任務做了範圍外寫入，先停用排程、查記錄、檢查 diff，依 repo 流程復原。
+若遇資料過期或權限遭拒，應直接回報失敗來源並停止，不可為了讓排程通過而放寬整個 workspace 權限。若發現異常的範圍外寫入，立即停用排程、調閱執行紀錄並依 `git diff` 與 repo 流程復原。
 
 ## 驗收標準
 
-- 手動試跑能產生具來源連結和時間的報告。
-- 排程範圍、時區、project、執行環境和權限均可查。
-- 前幾次 run 結果已由人檢查，錯誤不會觸發自動寫入。
-- 停用後確認沒有後續任務執行，留下排程管理記錄。
+- 手動試跑可穩定產出附來源連結與時間戳記的報告，且排程時區、執行環境與權限皆可追溯。
+- 前幾次自動執行結果經人工核對，確認異常狀況不會觸發自動修改或對外動作。
+- 暫停或刪除排程後已驗證無後續執行，並留有管理紀錄。
 
 ## 官方參考
 

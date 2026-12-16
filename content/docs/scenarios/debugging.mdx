@@ -5,7 +5,12 @@ kind: scenario
 primaryPlatform: opencode
 primaryVersion: 'OpenCode 2.5.1'
 features: [commands/plan, orchestration/subagents, commands/review]
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - 先用 OpenCode Plan agent 提出可證偽假設，再交由 Build agent 取得修正前的重現失敗輸出。
+  - 廣域程式碼追蹤可委派 Explore subagent 唯讀盤點，主工作階段負責整合與驗證路徑。
+  - 每次只修正單一根本原因並補上能捕捉競爭條件的測試，避免同時調整多個變數掩蓋問題。
+tags: [實戰情境, 多工協作, OpenCode]
 related: [workflow, fundamentals, orchestration/subagents]
 sources: [opencode-tui, opencode-agents, opencode-permissions]
 ---
@@ -14,19 +19,19 @@ import SourceList from '@components/SourceList.astro';
 
 ## 任務目標
 
-修正 refresh token 在兩個併發請求時偶發失效的問題。先重現，再用日誌或測試證據縮小範圍，最後加入能捕捉回歸的測試。
+修正 refresh token 在兩個併發請求同時到達時偶發失效的問題。流程先重現失敗，再用 log 與測試證據鎖定根本原因，最後補上可捕捉回歸的確定性測試。
 
 ## 前置條件
 
-準備可重現輸入或失敗 log；確認 branch 和 local state；知道測試 DB 或 fixture 是否會寫入資料。不要在 production token 上除錯。
+準備可重現輸入或失敗 log，確認目前 `Git branch` 與本機環境狀態，並檢查測試資料庫或 fixture 是否會寫入資料；嚴禁直接在 production token 上除錯。
 
 ## 操作順序
 
-1. 執行 `/agents` 選擇 Plan agent，請它只讀相關程式和 log，列出最可能的幾個假設以及可區分它們的證據。
-2. 讓 Build agent 執行最小重現測試；記下修正前的失敗輸出。
-3. 對較廣泛的程式流，可要求 Explore subagent 只讀追蹤 refresh token 的入口與呼叫端；檢查報告中的檔案路徑和行號。
-4. 根據重現結果修改一個根因，不要同時改 retry、locking 和 timeout 等多個因素。
-5. 重跑同一測試確認失敗消失，再執行相關回歸測試並檢查 diff。
+1. 執行 `/agents` 選擇 Plan agent，要求只讀相關程式與 log，列出最多三個可證偽假設及區分證據。
+2. 切換回 Build agent 執行最小重現測試，記下修正前的真實失敗輸出。
+3. 若涉及跨模組呼叫流，委派 Explore subagent 唯讀追蹤 refresh token 入口與呼叫端，並抽查回報路徑與行號。
+4. 依據重現證據只修改單一根本原因，避免同時更動 retry、locking 與 timeout 等多個參數。
+5. 重跑該重現測試確認失敗消失，接著跑完整相關回歸測試並檢視 diff。
 
 ## Prompt 範例
 
@@ -36,19 +41,18 @@ import SourceList from '@components/SourceList.astro';
 
 ## 其他平台差異
 
-- **Codex：** 先用 `/plan` 條列假設；必要時把唯讀追蹤交給 subagent，主 session 負責重現和修正。將重現測試輸出當作根因證據。
-- **Claude Code：** 設 Plan mode 做唯讀分析，用 Task/subagent 追蹤獨立路徑；確認根因後回到一般 session 編輯並跑回歸測試。
+- **Codex：** 先用 `/plan` 條列假設；必要時把唯讀追蹤交給 subagent，主 session 負責重現和修正。
+- **Claude Code：** 啟用 Plan mode 做唯讀分析，搭配 subagent 追蹤獨立呼叫路徑；確認根本原因後切回編輯模式修改並跑回歸測試。
 
 ## 失敗處理
 
-若問題未能重現，保留環境、時間、request ID 和目前測試限制，先加觀測或 deterministic test，不要隨機調大 timeout。若測試依賴外部服務，使用隔離 fixture 或 staging，不直接寫 production。
+若問題暫時無法重現，保留環境、時間點、request ID 與測試限制，先補齊觀測紀錄或確定性測試，不隨意調大 timeout；外部依賴則使用隔離 fixture 或 staging，不直連正式環境。
 
 ## 驗收標準
 
-- 修正前的測試能重現問題，修正後同一測試通過。
-- 測試覆蓋並發或競爭條件，而非只驗證成功路徑。
-- 原因和修正對應到同一根因；無關調整分開處理。
-- 相關回歸測試和 diff review 完成，證據可以重查。
+- 修正前的測試能穩定重現失敗，修正後同一測試與併發邊界案例均通過。
+- 修改嚴格對應已證實的單一根本原因，無關重構另案處理。
+- 相關回歸測試與 diff 審查完成，證據輸出可重查。
 
 ## 官方參考
 

@@ -1,28 +1,37 @@
 ---
 title: Agent Orchestration
-description: 將有限子任務委派給 Subagent，管理回報、工具權限和整合責任。
+description: 判斷何時將獨立子任務委派給 Subagent，並設定權限邊界、回報格式與整合責任。
 kind: module
 module: orchestration
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - 只有具備獨立問題、明確檔案邊界與可驗證回報的子任務，才適合拆給 Subagent 執行。
+  - 若多個工作會修改同一批檔案或高度相依，留在主對話或搭配獨立 worktree 反而更安全。
+  - 委派任務必須明確指定範圍、工具權限與回報格式，並由主工作階段負責核對證據與整合。
+tags: [多工協作]
 related: [orchestration/subagents, commands/fork, tools-mcp/permissions]
 sources: [claude-subagents, opencode-agents, opencode-tools, codex-cli-commands]
 ---
 
 import SourceList from '@components/SourceList.astro';
 
-## 先確認任務是否能拆
+## 何時該拆給 Subagent
 
-適合委派的子任務有獨立問題、明確資料範圍和可讀取的回報。若幾個工作都要改同一組檔案，拆分不一定會更快，還可能增加合併和重查成本。
+當探索範圍大、資料彼此獨立，且你不希望大量搜尋輸出佔滿主對話視窗時，適合交給 Subagent 處理。反之，若子任務需要頻繁共享 Context，或會同時修改同一批檔案而沒有目錄隔離，在單一對話分段進行或先做版本分支比較往往成本更低。
 
-## 委派的基本欄位
+| 做法 | 適用情況 | 隔離與 Context 特性 |
+| --- | --- | --- |
+| 主對話直接執行 | 步驟相依性高、需要即時共用最新修改 | 共享同一 Context 與工作區 |
+| Subagent 委派 | 唯讀盤點、追蹤呼叫端、獨立檢查 diff | 擁有獨立子 Context 與權限邊界，完成後回報摘要 |
+| Fork 對話分支 | 在同一決策點比較兩種互斥設計方案 | 複製既有脈絡分頭進行，檔案隔離需另配 worktree |
 
-- 要回答的具體問題或產物。
-- 可讀取和可修改的檔案範圍。
-- 禁止事項與允許的工具。
-- 回報格式、完成條件和未確定事項。
-- 由哪個 session 檢查和整合結果。
+## 委派必備的三項規格
 
-參閱[Subagent 操作說明](/orchestration/subagents/)，比較不同 Harness 的父子 session 行為。
+1. **任務邊界與產物：** 寫明要回答的具體問題、可讀寫的檔案範圍，以及完成條件。
+2. **權限與禁止事項：** 限制允許的工具（唯讀探索優先關閉寫檔與巢狀派工），避免越權修改。
+3. **回報格式與驗收：** 要求列出實際檔案路徑、行號與未確定事項，並明確指定由主 session 抽查與整合。
+
+各平台的父子 session 運作機制與指令入口比較，請參閱 [Subagent 操作說明](/orchestration/subagents/)。
 
 ## 官方參考
 

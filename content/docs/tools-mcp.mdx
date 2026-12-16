@@ -1,9 +1,14 @@
 ---
 title: Tools and MCP
-description: 了解內建工具、MCP server、工具權限與外部資料的信任邊界。
+description: 釐清內建工具、MCP server、外部資料信任邊界與權限控制的層級關係。
 kind: module
 module: tools-mcp
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - 工具連線（MCP）與存取邊界（Permissions / Sandbox）是兩層獨立控制，連接成功不代表允許執行寫入。
+  - 外部工具回傳的資料屬於不可信輸入，必須防範 prompt injection 與未授權副作用。
+  - 導入流程應從唯讀小範圍 server 起步，核對可用 tools 後才依需求放行必要操作。
+tags: [工具與 MCP, 權限與安全]
 related: [tools-mcp/mcp, tools-mcp/permissions, orchestration/subagents]
 sources: [codex-mcp, claude-mcp, opencode-mcp, opencode-permissions]
 ---
@@ -15,16 +20,21 @@ import SourceList from '@components/SourceList.astro';
 - [MCP：讓 Agent 連接外部工具與資料](/tools-mcp/mcp/)
 - [Permissions：界定 Agent 可以做什麼](/tools-mcp/permissions/)
 
-## 安全的連線順序
+## 三層邊界：能力、指引與權限
 
-1. 先確認 server 來源、公開內容、資料保留方式和授權範圍。
-2. 能使用唯讀工具時先選唯讀。
-3. 只連接當前任務需要的 server，檢查目前可用 tools。
-4. 將寫入、發佈或刪除操作設為人工檢查點。
+設定代理工具時，需把以下三層清楚分開：
 
-## 與其他機制的差別
+1. **工具提供層（Built-in tools / MCP）：** 決定代理看得到哪些工具 schema 與外部資料來源。
+2. **行為指引層（Skill / Instructions）：** 告訴代理何時該呼叫某個工具、輸出要如何格式整理。
+3. **執行控制層（Permissions / Sandbox）：** 真正限制代理能否讀取特定檔案、執行 shell 命令、連外網或寫入外部服務。
 
-MCP 定義外部工具連接方式，不會替 server 背書，也不保證每個 Harness 有相同 permissions。Skill 可說明何時使用工具；permission 和 sandbox 才會限制哪些操作能實際發生。
+MCP 定義外部工具的標準連接方式，但不會替 server 安全性背書，也不保證每個平台套用相同的權限規則；僅靠在提示中要求「不要修改」無法取代系統層的權限與沙盒限制。
+
+## 安全的連線導入順序
+
+1. **盤點信任邊界：** 確認 server 來源、資料留存政策與帳號授權範圍，只連接目前任務需要的 server。
+2. **從唯讀工具開始：** 檢查實際暴露的工具清單，優先只啟用查詢與讀取能力。
+3. **為副作用設檢查點：** 將寫入、刪除、發布或對外通知設定為必須人工核准。
 
 ## 官方參考
 

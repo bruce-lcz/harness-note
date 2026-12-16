@@ -1,9 +1,14 @@
 ---
 title: Development Workflow
-description: 把需求、探索、計畫、實作、驗證、review 和交付串成可檢查的開發迴圈。
+description: 將需求確認、探索、規劃、實作、測試驗證、Review 與交付串成可追溯的開發迴圈。
 kind: module
 module: workflow
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - 完整開發任務拆為七個可核對階段，每個階段都要產出具體檔案、diff 或測試輸出。
+  - 短迴圈小批次修改能降低 Context 漂移與返工成本，避免一次改動過多檔案才發現方向錯誤。
+  - 各平台指令只是流程入口，執行前仍需依平台與操作介面確認實際隔離與唯讀保證。
+tags: [開發流程]
 related: [commands/plan, commands/review, best-practices, scenarios/new-website]
 sources: [codex-best-practices, claude-best-practices, opencode-tui]
 ---
@@ -29,17 +34,19 @@ flowchart TD
 
 | 階段 | 可核對的產物 |
 | --- | --- |
-| 定義工作 | 完成條件、排除範圍、受阻時怎麼處理 |
-| 探索 | 相關檔案、目前行為、可重現的問題 |
-| 規劃 | 依賴順序、測試與回復方式 |
-| 實作 | 小範圍 diff、變更理由 |
-| 驗證 | 真實命令和輸出、未能執行的測試 |
-| Review | 缺陷、修正或不採納理由 |
-| 交付 | 檔案清單、結果、風險、下一步 |
+| 定義工作 | 完成條件、排除範圍、受阻時的停下機制 |
+| 探索 | 相關檔案路徑、目前系統行為、可重現的問題 |
+| 規劃 | 依賴順序、預定測試與失敗回復方式 |
+| 實作 | 小範圍 diff 與變更理由 |
+| 驗證 | 真實執行的命令與輸出、未執行項目的明確標記 |
+| Review | 潛在缺陷清單、已修正或評估後不採納的理由 |
+| 交付 | 異動檔案清單、檢查結果、剩餘風險與下一步 |
 
-## 不同 Harness 的操作
+細節操作原則請參閱 [Development Loop 實作指引](/workflow/development-loop/)。
 
-平台指令只是入口。同名功能的執行狀態可能不同，尤其是 Plan、Review、Compact 和 session 管理。先看[平台比較](/compare/)與對應功能文章，確認指令作用範圍，再按本頁迴圈驗收。
+## 各平台操作差異
+
+平台指令只是流程入口，同名功能的實際行為與權限邊界並不相同——尤其是 Plan、Review、Compact 與 session 管理。開始任務前先查看 [Platform Comparison](/compare/) 與對應功能文章，確認指令的作用範圍後，再依本頁迴圈逐項驗收。
 
 ## 官方參考
 

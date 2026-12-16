@@ -3,7 +3,12 @@ title: Plan：先釐清範圍再動手
 description: Plan mode、Plan agent 和 /plan 的操作不同；用驗收條件與風險拆解多步驟工作。
 kind: feature
 module: commands
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - Plan 讓代理先讀取相關程式並列出步驟、風險與驗收命令，避免高成本返工。
+  - Codex 與 Claude Code 提供 `/plan` 模式切換；OpenCode 則以 `/agents` 選取名為 `plan` 的 primary agent。
+  - 計畫仍可能隨實作過期，且 OpenCode `plan` agent 權限依設定而定，需另外確認唯讀邊界。
+tags: [指令與模式, 開發流程]
 related: [commands/goal, workflow/development-loop, scenarios/large-refactor]
 sources: [codex-cli-commands, codex-app-commands, claude-commands, opencode-agents, opencode-tui]
 support:
@@ -27,7 +32,7 @@ support:
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-agents, opencode-tui]
-    details: 內建 Plan（plan）是唯讀用途的 primary agent；以 /agents 或快捷鍵選取，並非 /plan 命令。
+    details: 內建 Plan（plan）是唯讀用途的 primary agent；以 /agents 或快速鍵選取，並非 /plan 命令。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -35,48 +40,47 @@ import SourceList from '@components/SourceList.astro';
 
 ## 定義（Definition）
 
-Plan 是實作前的分析階段：讀取相關程式碼、找出依賴，提出步驟與驗收方式。不同平台以 slash command、模式切換或獨立 agent 提供，名稱和行為不完全相同。
+Plan 是實作前的分析階段：先讀取相關程式碼與依賴，再提出執行步驟、風險與驗收方式。不同平台以 slash command、模式切換或獨立 agent 提供，名稱與行為不完全相同。
 
 ## 目的（Purpose）
 
-它讓高成本或高影響變更先暴露假設和風險，讓人能在程式碼被修改前修正範圍。短任務可以直接實作；Plan 的價值在於降低返工，而非產生一份漂亮文件。
+讓高成本或高影響的變更先暴露假設與風險，在程式碼被修改前調整範圍。簡單工作可直接實作；Plan 的價值在於降低返工，而不是產生一份冗長文件。
 
 ## 運作機制（Mechanism）
 
-Plan 模式通常限制直接修改，讓 Agent 先探索，再以文字回報步驟。OpenCode 則有一個名為 `plan` 的 primary agent；文件說明它不編輯一般專案檔案，但仍可依權限執行 shell 命令或寫入 OpenCode plan file。若必須唯讀，仍需收緊 permissions。
+Plan 模式通常限制直接修改檔案，讓代理先探索再以文字回報步驟。OpenCode 則內建名為 `plan` 的 primary agent；官方文件說明它不編輯一般專案檔案，但仍可依權限執行 shell 命令或寫入 OpenCode plan file。若需要嚴格唯讀，仍須收緊 permissions。
 
-## 使用方式（Usage）
+## 操作方式（How to Use）
 
-用以下提示要求每一步列出涉及檔案、驗收命令和未知事項：
+要求計畫明確列出涉及檔案、回歸風險、驗收命令與未知事項：
 
 ```text
-先不要改檔。閱讀登入與 session renewal 流程，提出最小修正計畫。每一步列出預計修改檔案、回歸風險、可執行的驗收命令。遇到需求缺口就先列問題，不要自行假設。
+先不要修改檔案。閱讀登入與 session renewal 流程，提出最小修正計畫。每一步列出預計修改檔案、回歸風險、可執行的驗收命令。遇到需求缺口就先列問題，不要自行假設。
 ```
 
-看計畫時，檢查是否涵蓋資料流、失敗路徑、測試和回復方式，再決定開始執行或要求重擬。
+審閱計畫時，檢查是否涵蓋資料流、失敗路徑、測試與回復方式，再決定放行執行或要求調整。
 
 ## 適用時機（When to Use）
 
-- 多模組重構、資料遷移或會改變外部行為的工作。
-- 需求包含尚未決定的技術選項。
-- 任務要交給另一個人或另一個 session 接手。
+- **高影響或跨模組變更：** 涉及多模組重構、資料遷移或會改變對外 API 行為的工作。
+- **存在未決選項或需交接：** 需求尚有技術路線待選定，或需把方案交由他人與其他 session 接手。
 
 ## 不適合時機（When Not to Use）
 
-- 調整一個明確的小 bug，根因和測試都已知。
-- 計畫比實作成本還高；先用一個安全、可回復的小變更驗證方向。
+- **根本原因與測試明確的小改動：** 已知單一 bug 的修法與驗證方式，直接修改並測試更快。
+- **規劃成本高於試作：** 可先用安全、易還原的最小改動驗證方向。
 
 ## 案例（Examples）
 
-重構付款介面前，要求計畫指出呼叫端、序列化格式、測試替身和 rollout 依賴。核准後每次只做一個可測批次，若計畫與程式碼現況不符就停下更新，而非機械地照原順序走完。
+重構付款介面前，要求計畫指出呼叫端、序列化格式、測試替身與 rollout 依賴。核准後每次只執行一個可測批次；若發現程式現況與計畫不符，先停下更新計畫再繼續。
 
 ## 比較（Comparison）
 
-Plan 回答「怎麼做」；Goal 回答「做到哪裡算完成」；Review 回答「目前的變更有哪些缺陷」。Plan 不是保證執行結果的合約，驗收命令仍要真實執行。
+Plan 回答「怎麼做」；Goal 回答「做到哪裡算完成」；Review 回答「目前的變更有哪些缺陷」。Plan 不是執行正確的保證，每個批次完成後仍要執行實際驗收命令。
 
 ## 限制與風險（Limitations）
 
-分析只涵蓋 Agent 能取得的檔案、工具和上下文。大型計畫容易在實作途中過期，所以每個批次後都要比對計畫和實際 diff。涉及刪除、部署或資料寫入的步驟應明確標示並設人工檢查點。
+分析僅能涵蓋代理當下看得到的檔案、工具與 Context。大型計畫在實作途中容易過期，因此每完成一個批次都要比對實際 `git diff`。涉及刪除、部署或資料寫入的步驟應明確標示並設人工檢查點。
 
 ## 平台支援（Platform Support）
 

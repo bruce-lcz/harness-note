@@ -1,9 +1,14 @@
 ---
 title: Agent Skills
-description: 以可發現、按需載入的 Skill 建立可重複任務流程。
+description: 以可偵測、依需求載入的 Skill 封裝重複任務流程，區分規則檔、自訂指令與外部工具。
 kind: module
 module: skills
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - Skill 負責封裝「特定任務怎麼做」的多步驟流程與範本，僅在符合條件時依需求載入，節省 Context 空間。
+  - 與 Instruction file、Custom Command 和 MCP 各司其職：流程指引不等於工具權限或認證。
+  - 導入前應先用明確規則驗證流程穩定性，再封裝為結構清楚的 SKILL.md。
+tags: [技能封裝, Context 管理]
 related: [skills/agent-skills, instructions, tools-mcp]
 sources: [codex-best-practices, claude-skills, opencode-skills]
 ---
@@ -12,11 +17,22 @@ import SourceList from '@components/SourceList.astro';
 
 ## 核心文章
 
-[Agent Skills：把重複流程封裝成可載入指引](/skills/agent-skills/)涵蓋 Skill 結構、觸發、路徑差異和適用界線。
+[Agent Skills：把重複流程封裝成可載入指引](/skills/agent-skills/)詳細說明 `SKILL.md` 的結構、各平台搜尋路徑、觸發條件與安全限制。
 
-## 使用 Skills 的原則
+## Skill 與相關機制的分工
 
-先用少量具體規則改善任務，再考慮增加 Skill。Skill 說明可重複的工作方法；持續適用的 repo 規則放入 instructions；外部資料與動作交給 MCP 或其他工具。定期用實際任務確認 Skill 有被發現和載入。
+設計專案擴充能力前，先分辨四種常見機制各自管理什麼，避免把流程、規則與權限混寫在同一處：
+
+| 機制 | 管轄內容 | 載入或觸發方式 |
+| --- | --- | --- |
+| Project Instructions | 全專案常設背景、規範與檢查命令 | 進入對應目錄或開新 session 時固定載入 |
+| Agent Skills | 特定任務的標準步驟、範本與輔助腳本 | 系統先讀取簡介，符合任務或手動指定時才載入全文 |
+| Custom Commands | 固定名稱的 prompt 捷徑 | 由使用者明確輸入 `/command` 觸發 |
+| MCP Server | 外部系統的工具介面與即時資料來源 | 依連線與權限設定供代理呼叫 |
+
+## 導入原則
+
+先以少量具體規則順利跑完實際任務，確認步驟穩定且經常重複後，再抽取成 Skill。定期用真實案例驗證 Skill 是否能被正確搜尋並觸發，同時檢查附帶腳本的來源可信度與最小權限需求。
 
 ## 實作案例
 

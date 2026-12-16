@@ -5,51 +5,55 @@ kind: scenario
 primaryPlatform: claude-code
 primaryVersion: 'Claude Code CLI 2.1.346'
 features: [commands/review, tools-mcp/permissions]
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-16'
+summary:
+  - 將 `/code-review` 限定在相對基準 `Git branch` 的實際 diff，排除風格雜訊只抓具體缺陷。
+  - 對每項成立的發現先補上可重現的回歸測試再修正，不可把 AI review 當作測試或人工核准替代品。
+  - 交付前重跑完整檢查並由人工複核權限、資料遷移與外部副作用。
+tags: [實戰情境, 開發流程, Claude Code]
 related: [commands/review, workflow, best-practices]
-sources: [claude-commands, claude-best-practices]
+sources: [claude-commands, claude-best-practices, opencode-review-command]
 ---
 
 import SourceList from '@components/SourceList.astro';
 
 ## 任務目標
 
-審查一個已完成的變更，找出可證明的 correctness bug 和缺少的測試。由作者確認每個發現後再驗收，不讓 AI 直接代替人工合併批准。
+針對一組已完成的變更進行審查，找出具明確程式碼證據的正確性問題與缺漏測試；所有發現經作者查證並補測後才進入驗收，不讓 AI 直接代替人工核准合併。
 
 ## 前置條件
 
-確認 review target 是目前 branch 相對 base 的 diff，working tree 中沒有不相關修改。準備相關測試命令和本次變更的業務不變條件。
+確認檢查目標是目前 `Git branch` 相對 base branch 的 diff，確保 working tree 沒有混雜無關改動，並備妥相關測試命令與本次變更的核心商業邏輯不變條件（invariants）。
 
 ## 操作順序
 
-1. 執行 `/code-review`，指定路徑、分支或 PR 編號。請它先報高影響缺陷，每項附路徑、行和觸發方式。
-2. 作者逐項查證。無法重現或不適用的發現記錄理由；成立的發現先補回歸測試再修正。
-3. 執行最小相關測試，再執行專案要求的完整測試、lint、型別檢查和 build。
-4. 再次 `/code-review` 檢查修正後 diff；人工檢查權限、資料遷移、秘密和外部副作用。
-5. 交付 findings 處理狀態、測試命令與結果、尚未驗證風險。
+1. 執行 `/code-review`，指定路徑、`Git branch` 或 PR 編號，要求優先回報高影響缺陷並附上檔案、行號與觸發條件。
+2. 作者逐項查證：無法重現或不適用的發現記下理由；確認成立的問題先補回歸測試再進行修正。
+3. 執行最小相關測試，再跑完專案要求的完整測試、lint、型別檢查與 build。
+4. 修正後再次執行 `/code-review` 檢查新 diff，並由人工複核權限變更、資料遷移、機密資訊與外部副作用。
+5. 彙整所有 findings 的處置狀態、真實測試命令與輸出，以及尚未驗證的風險。
 
 ## Prompt 範例
 
 ```text
 /code-review high --max-findings all
-只檢查目前 branch 相對 main 的變更。優先找可能造成權限繞過、資料錯誤或向下相容破壞的問題。每個發現附檔案、行、觸發條件和具體影響。不改檔，不把風格意見列為 bug。
+只檢查目前 branch 相對 main 的變更。優先找可能造成權限繞過、資料錯誤或破壞向後相容的問題。每個發現附檔案、行號、觸發條件和具體影響。不要修改檔案，也不要把風格意見列為 bug。
 ```
 
 ## 其他平台差異
 
-- **Codex：** `/review` 對工作樹摘要檢查；CLI 的 `codex review --base main` 可在非互動流程中指定基準。仍須人工執行測試。
-- **OpenCode：** 用一般 prompt 或自訂 `.opencode/commands/review.md` 定義 `/review`。自訂 command 是 prompt template，不代表內建相同審查邏輯。
+- **Codex：** `/review` 可檢視 working tree 變更；CLI 的 `codex review --base main` 支援指定比對基準，修正後仍須人工執行測試。
+- **OpenCode：** 內建 `/review` 可直接審查未提交變更，或帶入 commit、branch、PR 指定範圍；它由 prompt template 驅動（先以 `git diff` 等工具蒐集變更），不是專用審查引擎，專案可用同名自訂 command 覆寫，發現仍須人工核對。
 
 ## 失敗處理
 
-如果審查範圍太大，先拆 commit 或指定路徑。若 Reviewer 引用不存在的行，重新以實際檔案核對，並要求它重跑縮小範圍的 review。測試無法執行時記為阻塞，不以 Review 通過代替。
+若待審查的 diff 過大導致遺漏，先拆分 commit 或分批指定路徑重跑。若審查結果引用不存在的行號，應對照實際檔案重新定位並縮小範圍重檢；測試因環境阻塞無法執行時，標記為未執行，不可用「Review 通過」帶過。
 
 ## 驗收標準
 
-- 每個 finding 附有可定位的證據和處理結果。
-- 已成立的問題有回歸測試且測試通過。
-- 所有未跑檢查明確列出原因。
-- 人工檢查最後 diff、權限和外部副作用後才批准交付。
+- 每一項 Review finding 均有可定位的程式證據與明確處置結果，成立問題已補回歸測試並通過。
+- 完整檢查命令與真實輸出已保存，所有未跑的檢查均明確列出阻塞原因。
+- 經人工複核最終 diff、權限邊界與外部副作用後才批准交付。
 
 ## 官方參考
 

@@ -1,38 +1,35 @@
 ---
 title: Harness Note
-description: 以官方文件和版本紀錄為依據，學會使用 Codex、Claude Code 與 OpenCode 的 Agent Harness。
+description: 以官方文件與版本紀錄為依據，學會使用 Codex、Claude Code 與 OpenCode 開發代理工具。
 kind: guide
-updatedAt: '2026-12-13'
+updatedAt: '2026-12-15'
+summary:
+  - 涵蓋運作原理、指令操作、Context 管理、規則與技能、工具權限及實戰情境。
+  - 區分 Codex、Claude Code 與 OpenCode V2 的操作介面與版本差異，不依名稱推斷行為。
+  - 所有功能支援狀態皆標示官方來源與查核日期，未確認項目明確標註。
+tags: [核心架構, 平台比較, 實戰情境]
 related: [start, fundamentals, commands, scenarios, compare]
 sources: [codex-release, claude-release, opencode-v2-release]
 ---
 
 ## 從這裡開始
 
-先看 [Harness 基礎](/fundamentals/)，認識模型、工具、執行環境與 Agent 迴圈。接著挑一項工作，沿著指令說明走到可以驗收的結果。
-
-[開始學習：Harness 基礎](/fundamentals/)
+先看 [運作基礎](/fundamentals/)，認識模型、工具、執行環境與代理迴圈。接著挑一項開發目標，沿著操作指引走到可以驗收的結果；若想先規劃學習路線，請看 [學習入口](/start/)。
 
 ## 依工作情境查找
 
-- [從零開發網站](/scenarios/new-website/)：把需求、計畫、程式碼與驗收連成一條流程。
-- [大型程式碼重構](/scenarios/large-refactor/)：分批修改，逐步檢查行為是否保持相容。
-- [Debug 與 Troubleshooting](/scenarios/debugging/)：從重現步驟和證據開始定位問題。
-- [長時間任務管理](/scenarios/long-running-work/)：設定完成條件、暫停位置與受阻回報。
-- [Context 與 Token Usage 管理](/scenarios/context-budget/)：決定何時保留脈絡、壓縮或另開工作階段。
-- [建立 Agent Knowledge Base](/scenarios/knowledge-base/)：整理可維護的 `AGENTS.md` 和專案知識。
-- [Skills 與 MCP 整合](/scenarios/skills-and-mcp/)：加入可重複流程和受控工具來源。
-- [Code Review 與品質驗收](/scenarios/code-review/)：檢視差異、測試結果和需人工判斷的風險。
-- [Automation 與持續維運](/scenarios/automation-maintenance/)：從唯讀巡檢開始設計可追查的排程工作。
+將 9 個常見實戰工作依任務階段整理如下（完整對照見 [情境索引](/scenarios/)）：
+
+- **開發、重構與除錯：**[從零開發網站](/scenarios/new-website/)（規劃與建置）、[大型程式碼重構](/scenarios/large-refactor/)（分批遷移與相容檢查）、[Debug 與 Troubleshooting](/scenarios/debugging/)（重現與根本原因驗證）。
+- **長任務、Context 與知識維護：**[長時間任務管理](/scenarios/long-running-work/)（目標與恢復）、[Context 與 Token 消耗量管理](/scenarios/context-budget/)（用量檢視與壓縮）、[建立 Agent Knowledge Base](/scenarios/knowledge-base/)（分層規則檔）。
+- **擴充、審查與維運：**[Skills 與 MCP 整合](/scenarios/skills-and-mcp/)（可重用流程與受控工具）、[Code Review 與品質驗收](/scenarios/code-review/)（diff 核對與回歸測試）、[Automation 與持續維運](/scenarios/automation-maintenance/)（唯讀巡檢排程）。
 
 ## 依知識主題查找
 
-[Harness Commands](/commands/)、[Context Engineering](/context/)、[Agent Instructions](/instructions/)、[Agent Skills](/skills/)、[Tools and MCP](/tools-mcp/)、[Agent Orchestration](/orchestration/)、[Automation](/automation/)、[Development Workflow](/workflow/) 與 [Best Practices](/best-practices/) 各自說明概念、適用條件及限制。
+[指令總覽](/commands/)、[Context Engineering](/context/)、[Agent Instructions](/instructions/)、[Agent Skills](/skills/)、[Tools and MCP](/tools-mcp/)、[Agent Orchestration](/orchestration/)、[Automation](/automation/)、[Development Workflow](/workflow/) 與 [Best Practices](/best-practices/) 各自說明運作機制、適用條件及風險限制。
 
 ## 比較平台與版本
 
-[Platform Comparison](/compare/) 依功能整理 Codex CLI、Claude Code CLI、OpenCode 的文件證據。表格中的「尚未確認」表示目前缺少足夠依據，不能解讀成平台一定沒有該功能。
+[Platform Comparison](/compare/) 依功能整理 Codex CLI、Claude Code CLI 與 OpenCode 的文件證據。表格中的「尚未確認」表示目前缺少足夠依據，不能解讀成平台一定沒有該功能。
 
-本站的 OpenCode 均指 V2；適用版本與範圍見 [OpenCode 平台指南](/platforms/opencode/)。
-
-功能指令、模型、介面和版本可能改變。文章會標示內容更新日、支援狀態與官方參考來源；未實際執行的案例會說明其依據來自文件。
+本站的 OpenCode 均指 V2；適用版本與範圍見 [OpenCode 平台指南](/platforms/opencode/)。功能指令、模型、操作介面與版本可能改變，各頁均標示內容更新日與官方參考來源。

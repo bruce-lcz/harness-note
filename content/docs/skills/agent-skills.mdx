@@ -1,9 +1,14 @@
 ---
 title: Agent Skills：把重複流程封裝成可載入指引
-description: 說明 SKILL.md、skill discovery、按需載入，以及 Skill 和 MCP、instructions 的分工。
+description: 說明 SKILL.md、skill discovery、依需求載入，以及 Skill 和 MCP、instructions 的分工。
 kind: feature
 module: skills
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - Agent Skill 以 `SKILL.md` 封裝可重複執行的步驟、範本與腳本，系統先讀取簡介，符合時才載入全文。
+  - 三平台皆支援 Skill 機制，但搜尋路徑、相容目錄與 frontmatter 欄位各自不同。
+  - Skill 只負責工作方法，本身不提供外部工具權限或帳號認證，且必須留意附帶腳本的安全性。
+tags: [技能封裝, Context 管理]
 related: [instructions/agent-instructions, tools-mcp/mcp, scenarios/knowledge-base, scenarios/skills-and-mcp]
 sources: [codex-skills, claude-skills, opencode-skills]
 support:
@@ -35,19 +40,19 @@ import SourceList from '@components/SourceList.astro';
 
 ## 定義（Definition）
 
-Agent Skill 是一個可重用的流程資料夾，通常以 `SKILL.md` 提供名稱、描述和指令，也可附參考文件、範本和腳本。Harness 先看到技能簡介，再視任務載入完整內容。
+Agent Skill 是一個可重用的流程資料夾，通常以 `SKILL.md` 定義名稱、觸發描述與操作指引，並可附帶參考文件、範本和腳本。執行層會先讀取技能簡介，再視任務相關性載入完整內容。
 
 ## 目的（Purpose）
 
-把重複任務的操作方法、品質門檻和輸出格式放在一處，讓每次工作不必從零描述。Skill 適合流程指引；它本身不等於已安裝工具，也不等於具備該服務的帳號權限。
+將重複任務的操作步驟、品質門檻與輸出格式集中維護，避免每次開新對話都從零撰寫 prompt。Skill 專注於描述流程方法，不等同於已安裝的外部工具，也不會自動賦予該服務的執行權限。
 
 ## 運作機制（Mechanism）
 
-各 Harness 會在自己的個人或專案路徑探索 Skill。Claude Code 和 OpenCode 都使用 `SKILL.md` 結構，但發現路徑、呼叫方式和 frontmatter 欄位不同。OpenCode 額外探索 `.claude/skills` 和 `.agents/skills` 的相容位置。Codex 文件列出 CLI、IDE extension 和 desktop app 的 standalone skill 支援範圍；repository skill 從目前工作目錄向上探索 `.agents/skills`，另有 user、admin 和 system scope。
+各平台會在各自的個人或專案路徑自動探索 Skill。Claude Code 與 OpenCode 都採 `SKILL.md` 結構，但探索路徑、手動呼叫方式與 frontmatter 欄位不盡相同（OpenCode 會額外讀取 `.claude/skills` 與 `.agents/skills` 相容位置）。Codex 文件則記錄 standalone skill 支援 CLI、IDE extension 與桌面 App，repository skill 會從目前目錄向上探索 `.agents/skills`，另有 user、admin 與 system 等範圍。
 
-## 使用方式（Usage）
+## 操作方式（How to Use）
 
-建立一個任務邊界清楚、能重現的技能：
+撰寫任務邊界清楚、可重現檢查的 `SKILL.md`：
 
 ```markdown
 ---
@@ -59,31 +64,29 @@ Read the changed endpoint and its contract. Report mismatches with paths and lin
 Do not edit files. Finish with the exact tests needed for verification.
 ```
 
-在 README 或技能說明中寫清楚前置條件、輸入、輸出和失敗時的回報方式。Codex 可用 `$` 提及技能或 `/skills` 選擇；先在小範圍任務試用，再確認實際載入的指引。
+在說明中寫清楚前置條件、輸入、輸出與缺漏回報規則。Codex 可用 `$` 提及技能名稱或透過 `/skills` 選取；部署前先用小型測試任務驗證技能確實被正確發現與載入。
 
 ## 適用時機（When to Use）
 
-- 有固定步驟或團隊慣例需要重複執行。
-- Prompt 需要參考多個範本或腳本。
-- 要把穩定流程接到排程，並保留方法的單一來源。
+- **高頻重複且步驟固定：** 團隊慣例需要反覆執行，或 prompt 需搭配特定範本與腳本。
+- **排程任務的方法來源：** 需要為 [Automation](/automation/) 提供統一、可版本控管的執行準則。
 
 ## 不適合時機（When Not to Use）
 
-- 工作只會發生一次，加入技能的維護成本高於描述任務。
-- Skill 內有複雜狀態、秘密或大量同步資料；改用程式、MCP server 或受控服務。
-- 描述過於籠統，導致模型在不相干任務中也觸發。
+- **一次性工作或過度籠統：** 單次任務直接寫在 prompt 即可；描述過寬會導致模型在不相干任務誤觸發。
+- **含複雜狀態或機密：** 需要保存大量資料、動態狀態或敏感憑證時，應改用程式、MCP server 或受控服務。
 
 ## 案例（Examples）
 
-團隊要每次 PR 都確認 API 契約。Skill 指定先讀 schema，再比較變更路徑，列出缺少的相容測試，最後產生固定格式的 findings。MCP 或 GitHub 工具若未配置，技能必須報明缺失，而非假稱已查過 PR。
+團隊規定每次 PR 都必須檢查 API 契約。建立專用 Skill 指示先讀取 schema、再比對變更路徑、最後輸出固定格式的缺漏測試清單；若環境未設定 GitHub 或外部工具，要求技能明確回報缺失而非假稱已檢查。
 
 ## 比較（Comparison）
 
-Skill 提供可載入方法；Project instructions 提供每項任務都應遵守的慣例；Custom command 用固定名稱呼叫 prompt；MCP server 則提供可執行工具或即時資料。讓方法與能力分開，可以單獨檢查權限。
+Skill 封裝依需求載入的任務流程；Project instructions 存放每次對話都必讀的專案規則；Custom command 提供固定名稱的 prompt 快速入口；MCP server 則提供可執行工具與即時外部資料。
 
 ## 限制與風險（Limitations）
 
-Skill 的描述會影響是否被觸發，遺漏的指引不會自動補回。腳本和參考檔也可能過期或攜帶不可信指令。審閱來源內容和執行程式碼，限制所需權限，並把重要規則放進明確、可測的步驟。
+Skill 的 `description` 直接影響自動觸發準確率，遺漏的關鍵步驟不會自動補齊；附帶腳本與參考資料也可能過期或含不可信指令。導入外部 Skill 前應審閱其內容與程式、限制所需權限，並保留可驗證的檢查步驟。
 
 ## 平台支援（Platform Support）
 

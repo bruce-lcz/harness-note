@@ -1,8 +1,8 @@
 # Harness Note 實作計畫
 
 查核日期：2026-12-12  
-狀態：首版已建置並完成本地設計複核；未來部署目標為 GitHub Pages，尚未連接 repository 或設定發布。
-本文件保存需求、架構和驗收條件。知識內容、來源登錄、套件鎖定、schema、導覽、版面、靜態建置與設計文件均已落地。完整發布前仍需完成程式碼複製、鍵盤流程、輔助科技驗收，並確認 GitHub repository 與 GitHub Pages 部署設定。
+狀態：首版已建置並完成本機設計複核；未來部署目標為 GitHub Pages，尚未連接 repository 或設定發布。
+本文件保存需求、架構和驗收條件。知識內容、來源登錄、套件鎖定、schema、導覽、版面、靜態建置與設計文件均已建置完成。完整發布前仍需完成程式碼複製、鍵盤流程、輔助科技驗收，並確認 GitHub repository 與 GitHub Pages 部署設定。
 
 已確認的決策：情境教學以單一主平台完成全流程，其他兩平台提供差異和替代步驟；未來部署目標為 GitHub Pages，PR 預覽方式尚未決定；介面採淺色系並可切換主題；視覺方向選定為 Evidence Dossier，文件頁以平台版本範圍、正文及右側來源證據共同構成閱讀版面。
 
@@ -10,7 +10,7 @@
 
 Harness Note 是面向已會寫程式、想系統學習 AI Agent Harness 的繁體中文知識站。讀者可能正要選擇平台、第一次設定專案，或正在處理重構、除錯、長時間任務和交付驗收。網站要說清楚每項功能如何運作、何時使用、如何操作、有哪些限制，以及在 Codex、Claude Code、OpenCode 的差異。
 
-讀者完成學習後，能按照任務選擇操作方式，辨認適用的平台版本，並用測試、diff、會話紀錄或執行結果驗收工作。網站不需要登入、資料庫、聊天機器人或測驗。
+讀者完成學習後，能依任務選擇操作方式，辨認適用的平台版本，並用測試、diff、工作階段紀錄或執行結果驗收工作。網站不需要登入、資料庫、聊天機器人或測驗。
 
 使用繁體中文和穩定英文網址。文章以中文說明，保留指令、檔名、程式碼和必要英文術語。用例須連結官方文件及版本，並說明限制。避免空泛導言、重複結論、未經查證的產品宣稱、杜撰的實測結果和只為裝飾而存在的區塊。
 
@@ -35,17 +35,17 @@ Harness Note 是面向已會寫程式、想系統學習 AI Agent Harness 的繁�
 
 ### 首批情境教學
 
-每篇以一個平台完成全流程，並以「平台差異」小節列出另外兩平台適用的操作、前提和替代步驟。不能把名稱相似的指令當成行為相同。範例使用可重建的示例專案或唯讀資料；只有實際執行過的步驟才附執行證據，其餘明確標成文件查核，不能暗示已實測。
+每篇以一個平台完成全流程，並以「平台差異」小節列出另外兩平台適用的操作、前提和替代步驟。不能把名稱相似的指令當成行為相同。範例使用可重建的範例專案或唯讀資料；只有實際執行過的步驟才附執行證據，其餘明確標成文件查核，不能暗示已實測。
 
 | 情境與主平台 | 教學順序 | 驗收條件 |
 |---|---|---|
-| 從零開發網站，Codex | `/plan` 界定頁面與驗收條件，按計畫實作，建置後執行 `/review` | 建置通過，要求的頁面和連結可直接開啟，Review 發現有處置記錄 |
+| 從零開發網站，Codex | `/plan` 界定頁面與驗收條件，按計畫實作，建置後執行 `/review` | 建置通過，要求的頁面和連結可直接開啟，Review 發現有處置紀錄 |
 | 大型程式碼重構，Claude Code | `/plan` 拆分批次，以 `/branch` 比較方案，逐批測試，再執行 `/code-review` | 各批次能追溯，對外行為通過回歸檢查 |
 | Debug 與 Troubleshooting，OpenCode | Plan agent 建立假設與重現步驟，Explore 收集證據，Build agent 修正 | 回歸測試修正前能重現錯誤，修正後通過 |
-| 長時間任務，Codex | `/goal` 設完成和受阻條件，以 `/status` 查看進度，暫停、恢復並交接 | 能從已保存會話恢復，交付完成條件的證據或受阻紀錄 |
+| 長時間任務，Codex | `/goal` 設完成和受阻條件，以 `/status` 查看進度，暫停、恢復並交接 | 能從已保存工作階段恢復，交付完成條件的證據或受阻紀錄 |
 | Context 與 Token Usage，Claude Code | `/context` 找出使用來源，保留重要約束，帶焦點使用 `/compact`，獨立任務用 `/clear` | 有壓縮前後紀錄，後續操作仍符合必要約束 |
-| 建立 Agent Knowledge Base，OpenCode | 編寫分層 `AGENTS.md`，連結專案文件，用 `/new` 驗證新會話載入結果 | 新會話能找出適用規範，執行正確驗收命令 |
-| Skills 與 MCP 整合，OpenCode | 用 `SKILL.md` 固化可重複流程，連接唯讀 MCP，檢查權限和失敗狀態 | 可核對 MCP 回應，服務離線或權限拒絕時能辨識原因 |
+| 建立 Agent Knowledge Base，OpenCode | 編寫分層 `AGENTS.md`，連結專案文件，用 `/new` 驗證新工作階段載入結果 | 新工作階段能找出適用規範，執行正確驗收命令 |
+| Skills 與 MCP 整合，OpenCode | 用 `SKILL.md` 封裝可重複流程，連接唯讀 MCP，檢查權限和失敗狀態 | 可核對 MCP 回應，服務離線或權限拒絕時能辨識原因 |
 | Code Review 與品質驗收，Claude Code | 用 `/code-review` 限定 diff，核對發現，執行測試，人工確認交付 | 發現含程式位置、證據及處置，測試輸出可重查 |
 | Automation 與持續維運，Codex | 手動試跑唯讀巡檢，設定 app 排程，檢查首次執行結果和停止方式 | 排程有可查結果，失敗狀態可辨識，停用後無後續執行 |
 
@@ -58,7 +58,7 @@ Harness Note 是面向已會寫程式、想系統學習 AI Agent Harness 的繁�
 | 平台 | 查核基準 | 文件中需特別區分的操作 |
 |---|---|---|
 | Codex | CLI 0.177.3；官方 Goals 指南以 CLI 0.128.0 為可用起點 | Goal 生命週期，`/plan`、`/review`、`/compact`、`/new`、`/fork`、`/resume`，模型與 Reasoning Effort，app 排程和其執行環境 |
-| Claude Code | CLI 2.1.346；`/goal` 在 2.1.139 加入 | `/review` 是 `/code-review` 別名；`/branch` 與 `/fork` 的會話行為不同；`/loop` 與 `/schedule` 的執行環境不同 |
+| Claude Code | CLI 2.1.346；`/goal` 在 2.1.139 加入 | `/review` 是 `/code-review` 別名；`/branch` 與 `/fork` 的工作階段行為不同；`/loop` 與 `/schedule` 的執行環境不同 |
 | OpenCode | V2.5.1 作為主要案例；另記錄 V1.19.6 | V2 使用 session actions 和 Plan agent；V1 的 CLI 選項與 GitHub 工作流程需明確標版本。內建 Goal 對應操作查核完成前列「尚未確認」。V2.4.0 已在官方 changelog 記錄 `/automation`，案例不可把 OpenCode 寫成沒有內建排程 |
 
 支援狀態限定為「已支援」、「未支援」、「尚未確認」。只有明確文件或對應版本實測能支持「未支援」。文件未說明、依賴方案或執行環境尚未核實時，使用「尚未確認」並註明待查內容。Thinking 說明模型支援和 effort／variant 選項。Permissions 說明作用範圍和核准。Automation 說明是否需本機或雲端環境。指令名稱相同時分別描述語意、限制和生命週期。
@@ -83,28 +83,28 @@ Harness Note 是面向已會寫程式、想系統學習 AI Agent Harness 的繁�
 
 每個功能頁遵循使用者指定的 11 個部分，Definition、Purpose、Mechanism、Usage、When to Use、When Not to Use、Examples、Comparison、Limitations、Platform Support、References。正文顯示繁中章節名，官方來源與支援表以頁面資料產生，避免人工重複貼錄。日期使用 ISO 格式保存，頁面以繁中格式顯示。內容修改日和來源查核日分別呈現。
 
-CI 的內容驗證檢查 schema、11 個章節、來源 ID、跨頁 slug 與錨點、三平台狀態、支援記錄中的版本和查核日、草稿排除條件。每週自動檢查官方連結及 release 頁面是否變動，只產生供維護者檢視的報告，不自動改寫知識內容。Goal、Permissions、MCP、Automation 超過 30 天未查核，以及其他功能超過 90 天未查核時，標示「待複查」並保留查核紀錄。來源內容變動時，維護者逐項重查後以 PR 更新文章。
+CI 的內容驗證檢查 schema、11 個章節、來源 ID、跨頁 slug 與錨點、三平台狀態、支援紀錄中的版本和查核日、草稿排除條件。每週自動檢查官方連結及 release 頁面是否變動，只產生供維護者檢視的報告，不自動改寫知識內容。Goal、Permissions、MCP、Automation 超過 30 天未查核，以及其他功能超過 90 天未查核時，標示「待複查」並保留查核紀錄。來源內容變動時，維護者逐項重查後以 PR 更新文章。
 
 ## 技術選型與部署
 
 - **網站：** 依 2026-12-12 npm 發行資訊鎖定 Astro 7.5.1、Starlight 0.43.3、Pagefind 1.6.0、Node.js 24 LTS 及 npm lockfile，使用 Markdown 和 MDX。Astro Content Layer 採官方 `glob()` loader 載入網站目錄以外的內容。以 `content/` 維護知識，以 `src/` 維護版型、導覽和元件。
 - **搜尋：** 使用 Starlight Pagefind 搜尋介面；建置索引時確認 extended binary 可供中日韓分詞，文件頁使用 `lang="zh-TW"`。建置索引並在預覽實際查詢「權限」及 `Compact`，均取得相關頁面與段落。Pagefind 來源：[多語言搜尋](https://pagefind.app/docs/multilingual/)、[安裝與建置](https://pagefind.app/docs/installation/)。
-- **程式碼與圖表：** 使用 Starlight Expressive Code 的語法高亮和複製控制。文章以 Mermaid code fence 撰寫，透過按需載入的共用元件呈現。圖表依站點淺／深主題更新顏色，加入 Mermaid accessible label、保留可複製原始碼，並提供相鄰文字步驟。圖表在 PR 預覽瀏覽器檢查渲染；若圖表載入失敗，原始碼及步驟仍可閱讀。
+- **程式碼與圖表：** 使用 Starlight Expressive Code 的語法標色和複製控制。文章以 Mermaid code fence 撰寫，透過依需求載入的共用元件呈現。圖表依站點淺／深主題更新顏色，加入 Mermaid accessible label、保留可複製原始碼，並提供相鄰文字步驟。圖表在 PR 預覽瀏覽器檢查渲染；若圖表載入失敗，原始碼及步驟仍可閱讀。
 - **部署：** 未來使用 GitHub Pages。GitHub Actions 已提供建置檢查；發布工作流程、網址與 PR 預覽方式尚未設定。確定 repository 後須依網址設定 Astro `site` 和 `base`，修正及驗證子路徑連結、資源和搜尋，並規劃回復方式。
 
 網站以小型文件範例在開發第一階段確認 Starlight、外部內容目錄、繁中 Pagefind 和 MDX 圖表整合。Pagefind `npx` 目前使用 extended binary，且中文索引需要 `lang="zh-TW"`；仍以實際建置索引驗證指定查詢。若某項整合不符合上述條件，沿用已指定工具及靜態架構，採官方支援的建置步驟修正，並加入相同驗收案例。
 
 ## 頁面設計規格
 
-三頁皆依 Impeccable **Read** 模式。使用者已選定 **Evidence Dossier**：淡紙色外框、白色正文、石墨文字、證據藍、少量銹色標記；文件頁以左側知識分類、中間正文和右側目錄／來源證據呈現。方向決定記錄在 `.impeccable/surfaces/src-pages-index-astro.md`，使用者選取的程式草圖留在 `.impeccable/mocks/decision/evidence-dossier.html`。完成檢視後產生 `DESIGN.md` 和 sidecar，記錄實作中的 token。UI/UX Pro Max 的查詢結果用於版面和可用性判斷，不直接套用不符合文件閱讀任務的 landing page 區塊或配色。三個指定技能如下：
+三頁皆依 Impeccable **Read** 模式。使用者已選定 **Evidence Dossier**：淡紙色外框、白色正文、石墨文字、證據藍、少量鏽色標記；文件頁以左側知識分類、中間正文和右側目錄／來源證據呈現。方向決定記錄在 `.impeccable/surfaces/src-pages-index-astro.md`，使用者選取的程式草圖留在 `.impeccable/mocks/decision/evidence-dossier.html`。完成檢視後產生 `DESIGN.md` 和 sidecar，記錄實作中的 token。UI/UX Pro Max 的查詢結果用於版面和可用性判斷，不直接套用不符合文件閱讀任務的 landing page 區塊或配色。三個指定技能如下：
 
 - [Impeccable 4.13.8](https://github.com/pbakaus/impeccable)，已驗證 Windows 啟動程式。
 - [Vercel Web Design Guidelines 1.1.0](https://github.com/vercel-labs/agent-skills)，使用已安裝版本的本機準則。
 - [UI/UX Pro Max `95b29e8`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/commit/95b29e8302d486bb41278b3e0d3602637d7e059a)，使用已更新並驗證的本機搜尋功能。
 
-**淺色系是預設，首次訪問顯示淺色，可切換深色或跟隨系統。** 正文和元件採 Evidence Dossier 色彩、細分隔線和記錄式來源標示。一般文字對比依 WCAG AA 至少 4.5:1；正文使用系統繁中字型、17px 左右、行高約 1.8，寬度約 65–72ch。等寬字只用於程式碼和資料。頁首固定元素不得遮住鍵盤焦點。主導覽明列內容 slug；新增外部知識頁時同步更新 `astro.config.mjs`。
+**淺色系是預設，首次造訪顯示淺色，可切換深色或跟隨系統。** 正文和元件採 Evidence Dossier 色彩、細分隔線和記錄式來源標示。一般文字對比依 WCAG AA 至少 4.5:1；正文使用系統繁中字型、17px 左右、行高約 1.8，寬度約 65–72ch。等寬字只用於程式碼和資料。頁首固定元素不得遮住鍵盤焦點。主導覽明列內容 slug；新增外部知識頁時同步更新 `astro.config.mjs`。
 
-| 頁面 | 首屏內容與閱讀順序 |
+| 頁面 | 首頁可視區內容與閱讀順序 |
 |---|---|
 | 首頁 `/` | 站名、一句用途說明、「開始學習」入口、情境索引與平台比較入口。使用文字導覽清單，開場直接展示知識用途和可讀章節。 |
 | 知識頁 | 左側分類和章節導覽、中間文章、右側章節目錄。手機將章節導覽收進選單，目錄移到文章前。標題區顯示更新日，文末顯示參考來源及查核日。 |
@@ -116,11 +116,11 @@ CI 的內容驗證檢查 schema、11 個章節、來源 ID、跨頁 slug 與錨�
 
 | 階段 | 交付 | 驗收 |
 |---|---|---|
-| 0．確認計畫與版面方向 | 計畫、場景教學平台分工、GitHub Pages 為未來部署目標，Evidence Dossier 方向已確認。 | 方向契約含六個區塊、選取表單、Seed 引用和淺色預設，已保存並回讀；首版完成後產生 `DESIGN.md` 和 `.impeccable/design.json`。 |
+| 0．確認計畫與版面方向 | 計畫、情境教學平台分工、GitHub Pages 為未來部署目標，Evidence Dossier 方向已確認。 | 方向契約含六個區塊、選取表單、Seed 引用和淺色預設，已保存並回讀；首版完成後產生 `DESIGN.md` 和 `.impeccable/design.json`。 |
 | 1．技術與內容樣本 | Astro／Starlight 骨架、`content/docs/` 外部載入、`src/` 元件與樣式、內容頁、比較表、Pagefind、程式碼複製和 Mermaid。 | `npm run build` 成功；外部內容載入及 frontmatter schema 生效。Pagefind 索引產生，預覽中英文 `Compact` 與繁中「權限」查詢均找到相關文章和段落。Mermaid 圖表以預覽截圖確認渲染。 |
 | 2．導覽與三種版面 | 首頁、知識頁、情境索引、平台頁和比較頁，含響應式側欄、頁內目錄與主題切換。 | 320、375、768、1024、1440 px 截圖涵蓋各版面；手機使用行動目錄，640–1151px 右側情境欄排在文章後，1440px 保持三欄。已確認手機選單、主題切換和比較表橫向捲動。程式碼複製、完整鍵盤路徑及輔助科技驗收仍列為發布前檢查。 |
 | 3．知識內容與平台查核 | 10 個模組導讀、13 篇功能頁、9 篇情境文章、3 個平台頁與資料產生的比較表。 | 共 42 篇內容、13 篇功能頁、52 筆支援紀錄、9 篇情境、43 筆來源通過內容驗證。Schema 檢查 11 節、來源 ID、跨頁連結與支援資料欄位；案例未執行的步驟明確標示為文件查核。 |
-| 4．自動檢查與預覽 | PR 建置流程、連結和內容驗證、版本查核報告；PR 預覽方式待確認。 | GitHub Actions 建置工作流程、來源巡檢、內容驗證及靜態建置已加入；本地預覽已檢查搜尋、主題、選單、表格捲動與圖表。PR 預覽尚未設定。 |
+| 4．自動檢查與預覽 | PR 建置流程、連結和內容驗證、版本查核報告；PR 預覽方式待確認。 | GitHub Actions 建置工作流程、來源巡檢、內容驗證及靜態建置已加入；本機預覽已檢查搜尋、主題、選單、表格捲動與圖表。PR 預覽尚未設定。 |
 | 5．正式發布與維護交接 | 正式部署、復原步驟、文章撰寫及查核說明。 | 正式網域可從首頁及深層連結進入，404 和搜尋正確。完成一次部署復原演練和一次來源變動 PR 流程。維護者能只改 Markdown 更新內容、比較表和來源日期。 |
 
 型別、schema、連結、建置及跨瀏覽器檢查在實作階段執行。自動瀏覽器驗收以 Chromium 為主，再用 Firefox 及 WebKit 抽查主要路徑。人工驗收鍵盤導覽、焦點可見性、螢幕閱讀器標籤和窄螢幕閱讀。測試工作量依階段執行，不把單一成功的建置結果當成完整網站驗收。

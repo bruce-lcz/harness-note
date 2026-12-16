@@ -1,32 +1,37 @@
 ---
 title: Scenario-based Learning
-description: 從實際開發目標出發，練習把 Harness 功能串成可驗收的完整工作流程。
+description: 從實際開發目標出發，練習將指令、Context、權限與驗收串成完整可重現的工作流程。
 kind: module
 module: scenarios
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - 9 篇實戰情境皆以單一主平台走完完整流程，並附上另外兩個平台的對應做法與差異。
+  - 每篇固定包含任務目標、前置條件、操作順序、可複製 Prompt、失敗處理與可觀察驗收標準。
+  - 套用範例前需先核對自身平台版本、操作介面與可用權限，避免直接照搬不相容的指令。
+tags: [實戰情境, 開發流程]
 related: [workflow, compare]
 sources: [codex-best-practices, claude-best-practices, opencode-tui]
 ---
 
 import SourceList from '@components/SourceList.astro';
 
-每篇情境完整走一個主平台，另附 Codex、Claude Code 和 OpenCode 的差異及替代步驟。選擇對應版本的操作，不要把看似相同的 slash command 當成相同行為。
+每篇情境以一個主平台完整示範實作步驟，另附 Codex、Claude Code 與 OpenCode 的差異及替代做法。選擇對應版本與操作介面，不要把名稱相近的 slash command 當成完全相同的功能。
 
-| 任務 | 主平台 | 會用到的能力 |
+| 任務 | 主平台 | 核心搭配能力 |
 | --- | --- | --- |
 | [從零開發網站](/scenarios/new-website/) | Codex | Plan、Goal、Review |
-| [大型程式碼重構](/scenarios/large-refactor/) | Claude Code | Plan、branch、Review |
+| [大型程式碼重構](/scenarios/large-refactor/) | Claude Code | Plan、對話分支、Review |
 | [Debug 與 Troubleshooting](/scenarios/debugging/) | OpenCode | Plan agent、Explore、Build |
 | [長時間任務管理](/scenarios/long-running-work/) | Codex | Goal、Status、Resume |
-| [Context 與 Token Usage 管理](/scenarios/context-budget/) | Claude Code | Context、Compact、新 session |
-| [建立 Agent Knowledge Base](/scenarios/knowledge-base/) | OpenCode | instructions、Skills、新 session |
-| [Skills 與 MCP 整合](/scenarios/skills-and-mcp/) | OpenCode | Skill discovery、MCP、permissions |
+| [Context 與 Token 消耗量管理](/scenarios/context-budget/) | Claude Code | Context 檢視、Compact、新 session |
+| [建立 Agent Knowledge Base](/scenarios/knowledge-base/) | OpenCode | Instructions、Skills、新 session |
+| [Skills 與 MCP 整合](/scenarios/skills-and-mcp/) | OpenCode | Skill discovery、MCP、Permissions |
 | [Code Review 與品質驗收](/scenarios/code-review/) | Claude Code | code-review、測試、人工驗收 |
 | [Automation 與持續維運](/scenarios/automation-maintenance/) | Codex App | Scheduled Tasks、worktree、執行紀錄 |
 
-## 開始前
+## 開始演練前的準備
 
-記錄平台與版本、工作目錄、Git 狀態、必要憑證、可執行測試和允許的副作用。每篇的範例 prompt 可直接改寫，但要替換 repo、命令和驗收條件。
+動手前記錄當下的平台與版本、工作目錄、Git working tree 狀態、所需憑證、可執行的測試命令以及允許的副作用範圍。每篇的範例 prompt 可直接複製調整，但務必替換為實際的 repo 路徑、檢查命令與驗收標準。
 
 ## 官方參考
 

@@ -1,26 +1,31 @@
 ---
-title: Harness Fundamentals
-description: 認識 Agent Harness 的模型、上下文、工具、執行環境和控制迴圈。
+title: 運作基礎
+description: 認識 Agent Harness 的模型、Context、工具、執行環境與控制迴圈，並釐清常見多義術語。
 kind: module
 module: fundamentals
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - Agent Harness 是包在模型外層的執行系統，決定可用工具、可見 Context、權限邊界與迴圈續行方式。
+  - 任務表現由 Model、Context、Tools、Runtime 與 Control 五個部分共同決定，不能只看模型本身。
+  - 同名術語（如 Usage、Branch、Plan）在不同平台與脈絡下意義不同，查表前需先釐清定義。
+tags: [核心架構]
 related: [instructions/agent-instructions, tools-mcp/mcp, workflow/development-loop]
 sources: [codex-best-practices, claude-best-practices, opencode-tui, opencode-agents]
 ---
 
 import SourceList from '@components/SourceList.astro';
 
-## Harness 是什麼
+## 什麼是 Agent Harness
 
-Harness 是讓模型在開發工作中持續取得上下文、選用工具、檢查結果並回應失敗的執行層。模型負責理解和生成；Harness 決定哪些檔案可讀、哪些工具可用、哪些動作要核准，以及工作如何延續。
+Agent Harness 是讓模型在開發工作中持續取得 Context、選用工具、檢查結果並回應失敗的執行層。模型負責推理與生成；執行層負責決定哪些檔案可讀、哪些工具可用、哪些動作需要核准，以及對話與任務如何延續。
 
-因此，Agent 的表現不只取決於模型。相同模型放在不同 Harness、不同權限和不同上下文裡，實際能完成的工作可能不同。
+因此，開發代理的表現不只取決於模型本身。相同模型放在不同執行平台、不同權限設定與不同 Context 條件下，實際能完成的工作範圍可能完全不同。
 
 ## 一次任務如何循環
 
 ```mermaid
 flowchart TD
-  A[目標與規則] --> B[取得上下文]
+  A[目標與規則] --> B[取得 Context]
   B --> C[模型判斷下一步]
   C --> D{需要工具嗎？}
   D -- 否 --> E[回報或提出問題]
@@ -30,23 +35,33 @@ flowchart TD
   H --> C
 ```
 
-工具的輸出會改變下一輪可見資訊。檔案讀取、shell、MCP、測試和 subagent 都會帶來不同的上下文、權限或成本。遇到不確定狀況，可靠的 Agent 應能先查證或請人決定，而不是持續猜測。
+工具的輸出會改變下一輪模型可見的資訊。檔案讀取、shell 命令、MCP、測試與 subagent 都會帶來不同的 Context 佔用量、權限風險或運算成本。遇到資訊不足時，可靠的代理應先查證或詢問使用者，而不是持續猜測。
 
 ## 五個需要分開檢查的部分
 
-| 部分 | 要問的問題 |
+| 構面 | 核心問題 |
 | --- | --- |
-| Model | 哪個模型在判斷？支援哪些推理設定？ |
-| Context | 哪些對話、指令、檔案和工具結果會被模型看見？ |
-| Tools | Agent 能讀什麼、能執行什麼？ |
-| Runtime | 工作在哪個目錄、分支、sandbox 或雲端執行？ |
-| Control | 哪些動作需要核准？如何停止、恢復和驗收？ |
+| Model | 目前使用哪個模型？支援哪些推理投入（effort / variant）設定？ |
+| Context | 哪些對話歷史、專案規則、檔案片段與工具輸出在目前視窗內？ |
+| Tools | 代理能讀取哪些資源、執行哪些命令，或連接哪些 MCP server？ |
+| Runtime | 工作在哪個目錄、Git branch、worktree、sandbox 或雲端環境執行？ |
+| Control | 哪些動作需要人工核准？如何暫停、恢復與驗收結果？ |
+
+## 常見多義術語對照
+
+閱讀各平台文件與本站條目時，遇到下列容易混淆的詞彙，先釐清語意再操作：
+
+| 詞彙 | 容易混淆的含義 | 本站區分方式 |
+| --- | --- | --- |
+| Usage | 功能怎麼用 vs 消耗多少資源 | 操作步驟稱「操作方式（How to Use）」；資源耗用稱「Context 佔用量」或「Token 消耗量」 |
+| Branch | Git 分支 vs 對話分支 | 程式碼分支一律寫 `Git branch`；對話分岔寫「對話分支」 |
+| Context / Memory / Instructions | 短期視窗 vs 自動記憶 vs 團隊規則 | `Context Window` 是單次視窗空間；`Instructions` 是版本控管規則檔；`Auto Memory` 是系統自動保存的記憶，不等於團隊規範 |
+| Plan / Review | 內建模式 vs 獨立 Agent vs 自訂指令 | 依平台確認實作：例如 `/plan` 在 Codex 與 Claude Code 是模式切換，在 OpenCode 則是名為 `plan` 的 primary agent |
+| 操作介面（Surface） | CLI、TUI、IDE、桌面 App、Web | 明確寫出操作介面名稱；同一平台在不同介面的指令與權限設定可能不同 |
 
 ## 讀文件時的基本核對
 
-記下 Harness 名稱、表面（CLI、IDE、桌面 App 或雲端）、版本、模型和執行環境。特別是指令：`/plan` 在不同產品可能是 plan mode、agent 或自訂 prompt，不能單靠名稱判斷行為。
-
-先從[開發工作流程](/workflow/)了解如何串接這些部件，再按需深入[上下文管理](/context/)、[專案指令](/instructions/)和[MCP](/tools-mcp/mcp/)。
+記錄平台名稱、操作介面、版本、模型與執行環境，再對照 [Development Workflow](/workflow/) 了解如何串接這些環節，或依需求深入 [Context Engineering](/context/)、[Agent Instructions](/instructions/) 與 [MCP](/tools-mcp/mcp/)。
 
 ## 官方參考
 

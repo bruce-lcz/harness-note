@@ -1,8 +1,13 @@
 ---
 title: Claude Code 平台指南
-description: 了解 Claude Code 指令選單、session 管理、skills、subagents、MCP 和 scheduled tasks。
+description: 了解 Claude Code 指令選單、session 管理、對話分支、skills、subagents、MCP 與 scheduled tasks。
 kind: platform
-updatedAt: '2026-12-13'
+updatedAt: '2026-12-15'
+summary:
+  - 以 Claude Code 2.1.346 為基準版本，指令可用性可能依訂閱方案、設定或雲端功能而異，執行前應以 `/` 選單核對。
+  - 明確區分對話狀態指令：`/clear`（`/new`）開新對話、`/branch` 切換前景對話分支、`/fork` 複製至背景 session。
+  - 本機 scheduled tasks 與雲端 Routines 屬於不同執行環境，專案規範與自動記憶（Auto Memory）也應分開管理。
+tags: [Claude Code]
 related: [compare, commands/goal, commands/fork, commands/review, context/compact]
 sources: [claude-commands, claude-changelog, claude-sessions, claude-skills, claude-mcp, claude-permissions, claude-subagents, claude-scheduled-tasks, claude-routines]
 ---
@@ -11,35 +16,35 @@ import SourceList from '@components/SourceList.astro';
 
 ## 適用範圍
 
-本頁以 Claude Code **2.1.346** 為參考版本。執行命令前，請在實際 session 用 `/` 查看可用項目；有些 command 會依方案、版本、設定、雲端功能或整合而隱藏。
+本頁以 Claude Code **2.1.346** 為參考版本。實際操作前建議在工作階段輸入 `/` 查看目前可用指令清單；部分功能與別名會隨訂閱方案、版本、本機設定或雲端整合而有所差異。
 
 ## 常用操作
 
 | 需求 | 操作 | 特別之處 |
 | --- | --- | --- |
-| 長任務終點 | `/goal <condition>` | 持續工作直到條件達成或目標清除 |
-| 先規劃 | `/plan` | 先探索並提出計畫 |
-| 檢查變更 | `/code-review` 或 `/review` | `/review` 是別名，可指定路徑或 PR |
-| 整理上下文 | `/compact` | 可帶 focus；也支援接近上限時自動 compact |
-| 新對話 | `/clear` 或 `/new` | 開新 conversation，project instructions 仍會載入 |
-| 對話分支 | `/branch` | 切換到另一條 conversation branch，原對話保留 |
-| 背景副線 | `/fork` | 複製成背景 session，繼續留在目前 session |
-| 恢復 | `/resume` | 依 ID 或名稱選擇歷史 session |
-| 模型推理 | `/model`、`/effort` | 可用值依模型、版本和服務設定而異 |
+| 長任務終點 | `/goal <condition>` | 跨回合持續工作，直到條件達成或目標被清除 |
+| 先規劃 | `/plan` | 先探索並提出方案再進入編輯 |
+| 檢查變更 | `/code-review` 或 `/review` | `/review` 是別名，可指定 diff、`Git branch`、路徑或 PR |
+| 整理 Context | `/compact` | 可指定保留重點；接近視窗上限時亦會自動壓縮 |
+| 新對話 | `/clear` 或 `/new` | 開新空白對話，適用的專案 `CLAUDE.md` 仍會載入 |
+| 對話分支 | `/branch` | 切換到保留原脈絡的前景對話分支，原線可由 `/resume` 接回 |
+| 背景副線 | `/fork` | 複製為背景獨立 session，目前畫面留在原對話 |
+| 恢復對話 | `/resume` | 依 ID 或名稱選取歷史工作階段（CLI 支援 `--resume` / `--continue`） |
+| 模型推理 | `/model`、`/effort` | 可用選項依模型、版本與服務設定而異 |
 
 ## 不同能力的界線
 
-- Session、worktree 和 branch 管理對話或檔案狀態；選擇前要確認哪一個會改變。
-- Skill 是可載入流程；MCP 提供工具和資料；permission mode 和 rules 控制執行權限。
-- Scheduled tasks 和 cloud Routines 有不同執行位置與可存取上下文，不要只依命令名稱推斷。
+- **對話 vs 檔案隔離：** Session、對話分支（`/branch`）與 Git worktree 分別管理對話紀錄與檔案工作目錄；執行前要確認改動是否會落在同一個目錄。
+- **方法、工具與權限：** Skill 負責可載入步驟；MCP 提供外部工具與資料；Permission modes 與 `allow`/`deny`/`ask` 規則才真正限制操作權限。
+- **本機 vs 雲端排程：** 本機 scheduled tasks 與雲端 Routines 的執行環境及可讀取 repo 範圍不同，不能只看排程名稱推斷能力。
 
 ## 確認版本
 
-Claude Code changelog 會按版本列出功能變動。本文將 `/goal` 與 `/code-review` 等功能依文件基準記錄；升級後要重查 alias、最低版本、命令可用條件和 plan availability。
+Claude Code changelog 會依版本詳列新增與調整項目。升級版本後應重新確認指令別名、最低版本門檻、可用方案條件與 `CLAUDE.md`／Auto Memory 的載入邊界。
 
 ## 查看比較
 
-[開啟平台比較表](/compare/)；另可讀 [Fork](/commands/fork/)、[Review](/commands/review/) 和 [Agent Skills](/skills/agent-skills/)。
+前往 [Platform Comparison](/compare/) 查看跨平台對照，或深入閱讀 [Fork](/commands/fork/)、[Review](/commands/review/) 與 [Agent Skills](/skills/agent-skills/)。
 
 ## 官方參考
 

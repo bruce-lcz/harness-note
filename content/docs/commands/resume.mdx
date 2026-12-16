@@ -1,9 +1,14 @@
 ---
 title: Resume：接回保存的工作階段
-description: 說明 session 恢復的選擇方式、工作目錄差異與接續前的核對清單。
+description: 說明對話工作階段恢復的選擇方式、工作目錄差異，以及接續前重查磁碟狀態的核對清單。
 kind: feature
 module: commands
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
+summary:
+  - Resume 重新開啟已保存的對話紀錄，延續先前的決策與待辦事項。
+  - 恢復對話不會還原程式碼或環境狀態，若 `Git branch`、檔案或 MCP 狀態已變動，代理可能依舊對話產生誤判。
+  - 接回後的第一步應先執行 `git status` 並讓代理重讀實際檔案，核對差異後再繼續修改。
+tags: [工作階段, 指令與模式]
 related: [commands/new-session, commands/fork, commands/goal, scenarios/long-running-work]
 sources: [codex-cli-commands, claude-commands, claude-sessions, opencode-tui]
 support:
@@ -27,7 +32,7 @@ support:
     checkedVersion: '2.5.1'
     checkedAt: '2026-12-12'
     sourceIds: [opencode-tui]
-    details: /sessions 或快捷鍵開啟先前 session；最近 session 也可從 project picker 選取。
+    details: /sessions 或快速鍵開啟先前 session；最近 session 也可從 project picker 選取。
 ---
 
 import PlatformSupport from '@components/PlatformSupport.astro';
@@ -35,19 +40,19 @@ import SourceList from '@components/SourceList.astro';
 
 ## 定義（Definition）
 
-Resume 是重新打開已保存的 session，延續其對話歷史。它不保證原本的檔案、分支、MCP server、模型或權限仍維持相同狀態。
+Resume 是重新開啟已保存的工作階段並接續對話歷史。它只恢復對話紀錄，不保證磁碟上的檔案、`Git branch`、MCP server、模型或權限設定仍停留在關閉前的狀態。
 
 ## 目的（Purpose）
 
-在暫停、關閉終端或切換專案後接回同一項工作，保留當時的決策和待辦。恢復後先確認工作區現況，避免把「對話裡的狀態」誤當成「磁碟上的狀態」。
+在暫停作業、關閉終端機或切換專案後無縫接回原本工作，保留先前的設計決策與待辦項目；同時透過回復後的現況檢查，避免把「舊對話說法」誤認成「目前程式碼狀態」。
 
 ## 運作機制（Mechanism）
 
-Codex 依 session ID、名稱或最近 session 尋找保存聊天，預設搜尋範圍受目前目錄影響。Claude Code 以 ID 或名稱恢復同一 session。OpenCode 用 session 清單或最近專案導覽回到舊 session。當檔案或 branch 已變動，Agent 會讀到新的工作區內容，即使舊對話仍保留原本說法。
+Codex 可透過 `codex resume` 依 session ID、名稱或 `--last`／`--all` 尋找對話紀錄，預設搜尋範圍受目前目錄影響。Claude Code 以 `/resume` 或 CLI `--resume`／`--continue` 接回同一對話。OpenCode 透過 `/sessions` 或快速鍵切換歷史對話。若期間外部有人改動檔案或切換 `Git branch`，代理會在執行工具時讀到新狀態。
 
-## 使用方式（Usage）
+## 操作方式（How to Use）
 
-選擇 session 前後都檢查 repository 狀態：
+恢復前先核對目前工作區與最近提交：
 
 ```bash
 git status --short
@@ -55,7 +60,7 @@ git status --short
 git log -1 --oneline
 ```
 
-接著提示 Agent 重新檢查未完成事項：
+接著要求代理先比對現況再繼續：
 
 ```text
 先讀目前 git status 和相關檔案，再摘要這個 session 尚未完成的工作。指出對話紀錄與目前程式碼不一致的地方，確認後才繼續修改。
@@ -63,27 +68,25 @@ git log -1 --oneline
 
 ## 適用時機（When to Use）
 
-- 工作尚未完成，並要保留原本分析脈絡。
-- 需要確認之前交付的測試結果或決策。
-- 需要接續被中斷或轉到背景執行的工作。
+- **接續中斷中的同一任務：** 工作尚未收尾，需要保留當時的除錯過程與決策脈絡。
+- **複查先前輸出與背景任務：** 確認過去執行的測試結果或接手轉入背景的長工作。
 
 ## 不適合時機（When Not to Use）
 
-- 下一項工作無關；建立新 session 避免不必要的上下文。
-- 只需要最終狀態，不需要早期討論；先讀工作紀錄即可。
-- 對話中的檔案版本已過時，且沒有先重新檢查；不可直接依歷史繼續。
+- **切換到無關新工作：** 直接開 [New Session](/commands/new-session/)，避免攜帶無關歷史消耗 Context。
+- **對話歷史已嚴重過時：** 僅需最終結論請讀專案文件，不可在未核對 `Git branch` 與檔案現況前直接延續舊指令。
 
 ## 案例（Examples）
 
-部署前 smoke test 失敗後關掉 terminal。重新 Resume 後，先讀新的部署紀錄與目前 branch，再要求 Agent 根據實際錯誤輸出重現失敗。不能只說「繼續上次工作」，因為工作目錄可能已被其他人更新。
+部署前 smoke test 失敗後暫停作業並關閉終端機。隔天 Resume 後，先要求代理讀取最新的部署紀錄與目前 `Git branch`，並以實際錯誤輸出重現問題，不直接下達「繼續上次修改」，避免覆蓋團隊成員期間合併的改動。
 
 ## 比較（Comparison）
 
-Resume 接回同一條對話；Fork 由舊對話另開分支；New Session 建立沒有該對話歷史的新工作；Compact 則保留當前 session 但縮短較早上下文。
+Resume 接回同一條原有對話；Fork 從舊對話另開對話分支；New Session 建立乾淨對話；Compact 則留在目前工作階段但摘要較早歷史。
 
 ## 限制與風險（Limitations）
 
-Session 歷史不會自動回滾程式碼或還原外部狀態。工作目錄不一致時，平台可能要求選目錄或使用不同配置。回復後要用 Git、測試和檔案現況核實上下文。
+對話工作階段不會自動還原檔案系統或外部服務狀態；若啟動目錄改變，平台可能找不到原對話或套用不同設定。每次回復都必須先以 `git status` 與檔案現況驗證 Context。
 
 ## 平台支援（Platform Support）
 

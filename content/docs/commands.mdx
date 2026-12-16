@@ -1,32 +1,41 @@
 ---
-title: Harness Commands
-description: 查詢 Goal、Plan、Review、Compact、New Session、Fork 與 Resume 的作用及平台差異。
+title: 指令總覽
+description: 依目前任務狀態選擇 Goal、Plan、Review、Compact、New Session、Fork 與 Resume，並核對跨平台差異。
 kind: module
 module: commands
-updatedAt: '2026-12-13'
+updatedAt: '2026-12-16'
+summary:
+  - 收錄 7 項跨回合與工作階段核心指令，協助快速對應任務狀態與操作入口。
+  - 名稱相同的 slash command 在不同平台可能是模式切換、獨立 agent、自訂 prompt 或工作階段動作。
+  - 跨平台比對時應依「實際效果與隔離範圍」判斷，不能只看指令字串。
+tags: [指令與模式, 工作階段]
 related: [compare, workflow]
 sources: [codex-cli-commands, claude-commands, opencode-tui]
 ---
 
 import SourceList from '@components/SourceList.astro';
 
-## 優先功能
+## 依目前狀態選指令
 
-| 功能 | 用途 |
-| --- | --- |
-| [Goal](/commands/goal/) | 設定跨回合工作的完成條件和停止條件 |
-| [Plan](/commands/plan/) | 先分析、列步驟和驗收方式 |
-| [Review](/commands/review/) | 對明確 diff 找出可定位的潛在缺陷 |
-| [New Session](/commands/new-session/) | 將不同任務的對話分開 |
-| [Fork](/commands/fork/) | 保留原對話並嘗試另一條路 |
-| [Resume](/commands/resume/) | 找回已保存的工作階段 |
-| [Compact](/context/compact/) | 摘要較早內容，釋放 context window |
+遇到卡關、任務切換或需要多人協作前，先看目前最需要解決的問題屬於哪一類：
 
-## 使用指令前
+| 目前需要 | 優先查看的功能 | 核心作用 |
+| --- | --- | --- |
+| 定義跨回合終點與停下條件 | [Goal](/commands/goal/) | 固定完成標準與受阻回報方式 |
+| 動手前先釐清範圍與步驟 | [Plan](/commands/plan/) | 唯讀探索並提出可檢驗的實作順序 |
+| 交付前對變更做第二次檢查 | [Review](/commands/review/) | 針對明確 diff 找出潛在缺陷與缺漏測試 |
+| 開始無關聯的新任務 | [New Session](/commands/new-session/) | 建立空白對話，避免舊任務假設干擾 |
+| 保留原對話同時試另一條路 | [Fork](/commands/fork/) | 從決策點複製或分支對話脈絡 |
+| 接回中斷或背景執行中的工作 | [Resume](/commands/resume/) | 找回歷史工作階段並重查磁碟現況 |
+| 同一任務對話過長、空間不足 | [Compact](/context/compact/) | 摘要較早訊息，釋放 context window |
 
-確認平台、版本和執行介面。以 slash command 為名的功能可能是獨立 agent、dialog command、custom prompt 或 session action；執行結果不一定相同。
+## 使用指令前的三個核對
 
-每篇功能文章都有 platform support table，列出已支援、未支援或尚未確認，以及官方來源。另見[完整平台比較](/compare/)。
+1. **確認平台與版本：** 同一指令可能隨版本更名或改變預設行為，例如 Claude Code 的 `/review` 為 `/code-review` 的別名。
+2. **確認操作介面：** Codex CLI、桌面 App 與雲端介面可用的排程和工作區選項不同；OpenCode 的 `Plan` 是 agent，`/review` 與 `/goal` 由內建 plugin 提供（專案同名指令可覆寫 `/review`）。
+3. **區分對話與檔案狀態：** `/new` 或 `/fork` 管理的是對話工作階段，不等同於自動建立新的 `Git branch` 或隔離工作目錄。
+
+各功能的詳細支援證據請見各篇的「平台支援」紀錄，或一次查看 [Platform Comparison](/compare/)。
 
 ## 官方參考
 
