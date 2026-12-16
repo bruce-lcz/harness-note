@@ -3,7 +3,7 @@ title: Fork：複製對話以試另一條路
 description: 比較 Codex fork、Claude Code branch/fork，以及 OpenCode 從訊息建立對話分支的差別。
 kind: feature
 module: commands
-updatedAt: '2026-12-15'
+updatedAt: '2026-12-16'
 summary:
   - Fork 從既有對話的決策點分出另一條脈絡，可在不影響原對話下驗證替代方案。
   - Claude Code 區分 `/branch`（切換前景對話分支）與 `/fork`（複製至背景 session）；Codex 與 OpenCode 各自提供對應分支動作。
@@ -73,6 +73,15 @@ Codex `/fork` 會產生新的 chat ID 並保留原對話，CLI 亦可 fork 已�
 ## 案例（Examples）
 
 重構搜尋索引時，主線保留目前 API，分出的對話分支嘗試新 schema。兩邊各自產出遷移計畫、相容性測試設計與量測方式，最後由開發者依可回復性選定方案並僅採納該路線的程式改動。
+
+在這個平行試探場景中，代理會這樣運作：
+
+1. **在共同決策點分支：** 主線先完成現有索引依賴盤點，接著執行 fork，讓分支對話完整繼承同一份盤點事實。
+2. **隔離工作區（若需改檔）：** 若兩條路線都要實際寫碼驗證，先各自綁定獨立 Git worktree（如 Codex managed worktree 或自建 worktree），避免互相覆蓋同一目錄。
+3. **各自產出可比對結果：** 主線代理在現有 API 限制下提出遷移與相容性測試方案；分支代理則針對新 schema 設計遷移腳本與效能／正確性量測方式。
+4. **人工裁決並單線收斂：** 開發者比較兩邊的計畫、風險與實測結果後，只保留勝出路線的 `git diff` 與對話，封存另一條分支。
+
+操作時要注意：Fork 會把原對話裡可能過時的假設一併複製過去，因此分支執行前若外部檔案已有變動，應先讓代理重讀關鍵檔案再評估。
 
 ## 比較（Comparison）
 

@@ -76,7 +76,14 @@ Codex `/review`（CLI 另有 `codex review` 子命令）與 Claude Code `/code-r
 Review staged changes against the previous release tag. Prioritize data loss, authorization gaps, and backwards compatibility. Cite exact lines and state what input or state triggers each issue. Do not edit files.
 ```
 
-若回報指出「空值會導致錯誤」，先寫出最小測試重現問題，再決定修正方案。
+下達這段指令後，代理會依以下步驟進行審查：
+
+1. **鎖定 diff 範圍：** 執行 `git diff --cached` 與比對基準（previous release tag），只聚焦已 staged 的變更，不任意修改檔案。
+2. **補讀完整上下文：** 針對 diff 涉及的檔案讀取完整函式、權限檢查與型別定義，確認資料流與相容性邊界，避免只看片段 diff 誤判。
+3. **依優先序篩選缺陷：** 優先檢查資料遺失、授權缺口與向後相容問題；每條發現都必須附上檔案路徑、精確行號與可重現的觸發輸入／狀態，無法佐證的臆測不列入。
+4. **交由作者複現與修補：** 若回報指出「空值會導致錯誤」，先寫出最小測試重現問題，再決定修正方案。
+
+驗收時不要把「未發現問題」當成零風險，也不要直接套用每條建議；仍須人工核對引用行號是否屬實，並以自動化測試確認修正前後行為。
 
 ## 比較（Comparison）
 

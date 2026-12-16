@@ -3,7 +3,7 @@ title: Agent Skills：把重複流程封裝成可載入指引
 description: 說明 SKILL.md、skill discovery、依需求載入，以及 Skill 和 MCP、instructions 的分工。
 kind: feature
 module: skills
-updatedAt: '2026-12-15'
+updatedAt: '2026-12-16'
 summary:
   - Agent Skill 以 `SKILL.md` 封裝可重複執行的步驟、範本與腳本，系統先讀取簡介，符合時才載入全文。
   - 三平台皆支援 Skill 機制，但搜尋路徑、相容目錄與 frontmatter 欄位各自不同。
@@ -79,6 +79,15 @@ Do not edit files. Finish with the exact tests needed for verification.
 ## 案例（Examples）
 
 團隊規定每次 PR 都必須檢查 API 契約。建立專用 Skill 指示先讀取 schema、再比對變更路徑、最後輸出固定格式的缺漏測試清單；若環境未設定 GitHub 或外部工具，要求技能明確回報缺失而非假稱已檢查。
+
+當任務觸發這個 Skill 時，代理的執行順序如下：
+
+1. **探索與匹配簡介：** 代理啟動後先讀到所有可用 Skill 的 `name` 與 `description`，判斷目前「檢查 PR API 契約」符合該技能的觸發條件。
+2. **按需載入全文：** 系統讀取該技能資料夾下的 `SKILL.md` 完整步驟，若有附帶契約檢查腳本或範本也一併依指示取用。
+3. **照規定步驟比對：** 代理依技能指示先讀取 schema 檔，再對照本次修改的 endpoint 路徑，逐項檢查欄位型別與相容性，並按固定格式輸出缺漏測試清單。
+4. **工具缺失時誠實回報：** 若目前環境缺少 GitHub CLI 或權限設定，代理依技能中的防呆規則直接回報「缺少哪項前置工具」，不捏造檢查通過的結論。
+
+導入後仍需用實際 PR 測試一次：確認 `description` 寫得夠精準（不會在不相干任務誤觸發），且代理真的照 `SKILL.md` 的步驟與輸出格式執行。
 
 ## 比較（Comparison）
 

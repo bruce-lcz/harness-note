@@ -3,7 +3,7 @@ title: Permissions：界定 Agent 可以做什麼
 description: 比較 Codex sandbox、Claude Code permission modes 與 OpenCode 權限規則的控制層級。
 kind: feature
 module: tools-mcp
-updatedAt: '2026-12-15'
+updatedAt: '2026-12-16'
 summary:
   - Permissions 透過系統規則限制代理可讀寫的檔案、可執行的命令與外部連線，不能只靠提示口頭約束。
   - Codex 分離 sandbox 與 approval mode；Claude Code 採 permission mode 與 allow/deny/ask 規則；OpenCode 以有序規則（最後符合生效）與 policies 收斂權限。
@@ -73,6 +73,15 @@ Codex 將 sandbox（限制程序可見與可改的檔案、網路範圍）與 ap
 ## 案例（Examples）
 
 除錯任務開放讀取程式碼、執行指定測試與查看 `git diff`，同時明確拒絕修改 `.env`、安裝套件與外網連線。若某項測試確實需要存取外部 fixture，只放行該特定 host 並在除錯結束後立即移除例外。
+
+這套最小權限規則在執行時會這樣約束代理：
+
+1. **正常讀寫與跑測：** 代理可順利讀取 `src/**`、執行指定單元測試與 `git diff`，快速縮小 bug 範圍。
+2. **越權動作被系統層攔截：** 當代理嘗試讀取 `.env`、執行 `npm install` 或發起未授權的外網請求時，會直接被 `deny` 規則或 sandbox 阻擋，無法靠「我只是確認一下」繞過。
+3. **遇需放行項目即暫停申請：** 若測試確實需要連線特定外部 fixture，由維護者暫時放行該特定 host（或觸發 `ask` 人工核准），代理才能繼續完成該項驗證。
+4. **收尾與權限回收：** 除錯完成後移除該 host 例外，並讓代理列出本次實際使用過的權限與檔案改動範圍。
+
+要注意的是，人工點擊核准不代表命令絕對安全，且本機 sandbox 未必能攔住遠端 API 的副作用；設定完規則後最好先用邊界測試驗證 `deny` 確實生效。
 
 ## 比較（Comparison）
 

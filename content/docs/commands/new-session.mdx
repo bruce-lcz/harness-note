@@ -3,7 +3,7 @@ title: New Session：把新工作和舊 Context 分開
 description: 比較 Codex、Claude Code 與 OpenCode 建立新工作階段的方式、載入規則與檔案隔離邊界。
 kind: feature
 module: commands
-updatedAt: '2026-12-15'
+updatedAt: '2026-12-16'
 summary:
   - New Session 用於開啟乾淨的對話脈絡，避免前一個任務的過時假設或長輸出干擾新工作。
   - 三平台分別透過 `/new`、`/clear`（或 `/new`）與 `/new` / `Ctrl+X N` 建立新對話。
@@ -73,6 +73,15 @@ Claude Code 的 `/clear`（別名 `/new`）會開啟空白對話，但 `CLAUDE.m
 ## 案例（Examples）
 
 修完登入 cookie 的安全問題後，接下來要修改 UI 標題文案。先確認前一項修改已測試並提交或暫存，再開啟新 session 執行文案調整，防止安全除錯脈絡干擾新任務。
+
+實際執行時，人與代理的協作順序如下：
+
+1. **收尾並確認工作區：** 先在原 session 跑完安全修正的測試，執行 `git status` 確認檔案已 commit 或暫存，避免未完成改動帶入下一個任務。
+2. **開啟乾淨對話：** 執行 `/new`（或 Claude Code `/clear`、OpenCode `Ctrl+X N`），清空前一輪大量安全除錯 log 與假設。
+3. **重新載入基礎規範：** 新 session 啟動後，代理只會載入專案常設 instructions（如 `AGENTS.md` / `CLAUDE.md`）與目前目錄狀態，不會看到先前 cookie 除錯的對話歷史。
+4. **聚焦執行新任務：** 代理直接在乾淨 Context 下定位標題文案元件並完成修改，輸出精簡、不易被舊上下文誤導。
+
+切換後仍應確認目前 `Git branch` 與工作目錄是否正確——因為 New Session 只切開對話歷史，不會自動幫你切換分支或還原磁碟上的未提交檔案。
 
 ## 比較（Comparison）
 

@@ -3,7 +3,7 @@ title: Thinking：依任務選擇推理投入
 description: 區分模型、推理投入和平台工作模式，避免把 high effort 當成正確性保證。
 kind: feature
 module: context
-updatedAt: '2026-12-15'
+updatedAt: '2026-12-16'
 summary:
   - Thinking 指模型單次回應的推理資源投入（reasoning effort / variant），不同於 Plan 模式也不會擴大 Context Window。
   - Codex（`/model` 或設定）、Claude Code（`/effort`、`/model`）與 OpenCode（model variant）皆提供可調設定，但層級名稱無法跨模型直接對等換算。
@@ -73,6 +73,15 @@ Codex 可在 `/model` 或設定中調整 reasoning effort；Claude Code 透過 `
 ## 案例（Examples）
 
 調整一欄說明文案時維持預設 effort 並執行格式檢查；拆分付款狀態機前先調高 effort 分析狀態轉移與還原路徑，再以單元測試逐條驗證，同時記錄所用模型與設定以便重現。
+
+在這種「依複雜度切換推理投入」的工作流中，代理會呈現以下差異：
+
+1. **低複雜度任務（預設 effort）：** 修改文案時，代理直接定位檔案、替換字串並跑 lint／格式檢查，不浪費額外推理時間與 token。
+2. **高複雜度分析（調高 effort）：** 切換到較高 reasoning effort 後，代理在提出方案前會投入更多步驟推演付款狀態機的邊界條件（例如重複 webhook、部分退款、失敗回滾時序）。
+3. **列出假設與未驗證處：** 代理輸出狀態轉移圖與風險清單，並明確標出哪些路徑尚需實際跑測試或查資料庫 schema 才能確認。
+4. **確定性驗證收尾：** 高 effort 產出的設計仍要寫成單元測試逐條跑過，確保狀態轉移行為與推理結論一致。
+
+切記不要因為開了高 effort 就放鬆審查——推理深度提高只代表模型想得更久，並不代表它沒看漏檔案或不會產生幻覺。
 
 ## 比較（Comparison）
 

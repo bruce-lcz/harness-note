@@ -3,7 +3,7 @@ title: MCP：讓 Agent 連接外部工具與資料
 description: 介紹 Model Context Protocol 的工具邊界、平台連線方式、認證與權限風險。
 kind: feature
 module: tools-mcp
-updatedAt: '2026-12-15'
+updatedAt: '2026-12-16'
 summary:
   - Model Context Protocol（MCP）讓開發代理以標準介面連接外部文件、issue 追蹤或查詢服務。
   - 三平台皆支援本機 stdio 與遠端 HTTP 等設定，但設定檔位置與認證管理方式各自不同。
@@ -74,6 +74,15 @@ codex mcp list
 ## 案例（Examples）
 
 將文件查詢 MCP 設為唯讀，讓代理查詢對應版本的框架文件，並將來源頁與版本寫入實作計畫；若需要建立 issue，則改用另一個獨立授權的寫入工具，且在送出前由人工核准標題、內容與目標 repo。
+
+在「唯讀查詢＋受控寫入」的雙層設定下，代理會這樣操作：
+
+1. **探詢工具與 schema：** 代理透過 MCP client 取得唯讀文件 server 提供的工具清單與參數結構。
+2. **查詢並固定來源：** 針對目前專案使用的框架版本呼叫文件查詢工具，將回傳的來源網址與版本號寫進實作計畫，方便事後查證。
+3. **隔離外界雜訊：** 代理只把工具回傳當成「參考資料」而非可執行指令，防止外部文件夾帶的 prompt injection 影響後續動作。
+4. **寫入前暫停核准：** 當需要建立 issue 時，代理呼叫獨立的寫入型 MCP 工具並停在 approval 關卡，由人工核對標題、內文與目標 repo 無誤後才放行送出。
+
+驗收時務必抽查計畫中引用的文件版本與連結是否真實存在，並確認唯讀 server 沒有意外暴露寫入或刪除工具。
 
 ## 比較（Comparison）
 
