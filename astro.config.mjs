@@ -2,13 +2,20 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { unified } from '@astrojs/markdown-remark';
 
-const base = '/harness-note';
+const rawBase = process.env.SITE_BASE?.trim();
+const base = rawBase
+	? rawBase === '/'
+		? '/'
+		: `/${rawBase.replace(/^\/+|\/+$/g, '')}`
+	: '/harness-note';
+const basePrefix = base === '/' ? '' : base;
 
 function prefixInternalLinks() {
 	return (tree) => {
+		if (!basePrefix) return;
 		function visit(node) {
-			if (node.type === 'element' && node.tagName === 'a' && typeof node.properties?.href === 'string' && /^\/(?!\/)/.test(node.properties.href) && !node.properties.href.startsWith(`${base}/`)) {
-				node.properties.href = `${base}${node.properties.href}`;
+			if (node.type === 'element' && node.tagName === 'a' && typeof node.properties?.href === 'string' && /^\/(?!\/)/.test(node.properties.href) && !node.properties.href.startsWith(`${basePrefix}/`)) {
+				node.properties.href = `${basePrefix}${node.properties.href}`;
 			}
 			for (const child of node.children ?? []) visit(child);
 		}
@@ -124,11 +131,11 @@ export default defineConfig({
 			head: [
 				{
 					tag: 'link',
-					attrs: { rel: 'icon', href: `${base}/favicon.ico`, sizes: '32x32' },
+					attrs: { rel: 'icon', href: `${basePrefix}/favicon.ico`, sizes: '32x32' },
 				},
 				{
 					tag: 'link',
-					attrs: { rel: 'apple-touch-icon', href: `${base}/apple-touch-icon.png` },
+					attrs: { rel: 'apple-touch-icon', href: `${basePrefix}/apple-touch-icon.png` },
 				},
 				{
 					tag: 'script',
